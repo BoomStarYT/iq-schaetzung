@@ -1,0 +1,6 @@
+# Only for local tests. Copy to .dev.vars (that file is ignored by git).
+# These two are Cloudflare's official public test keys, not real secrets.
+TURNSTILE_SITEKEY=1x00000000000000000000AA
+TURNSTILE_SECRET=1x0000000000000000000000000000000AA
+MAIL_URL=http://localhost:9999/
+MAIL_SECRET=local-test-only-local-test-only-0000

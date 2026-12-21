@@ -1,0 +1,16 @@
+{
+  // Cloudflare configuration. Contains NO secrets. Those are added in the dashboard:
+  // TURNSTILE_SECRET, MAIL_URL, MAIL_SECRET (type "Secret").
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "iq-schaetzung",
+  "main": "server/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "keep_vars": true,
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "ratelimits": [
+    { "name": "IP_LIMIT", "namespace_id": "1001", "simple": { "limit": 4, "period": 60 } },
+    { "name": "TO_LIMIT", "namespace_id": "1002", "simple": { "limit": 2, "period": 60 } }
+  ]
+}

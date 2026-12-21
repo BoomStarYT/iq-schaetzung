@@ -1,0 +1,160 @@
+import { h, link } from '../ui.js';
+import { t, getLang } from '../i18n.js';
+
+const SRC = [
+  ['Canivez, G. L. & Watkins, M. W. (2010). Investigation of the factor structure of the WAIS-IV: exploratory and higher order factor analyses. Psychological Assessment 22', 'https://www.ux1.eiu.edu/~glcanivez/Adobe%20pdf/Publications-Papers/Canivez%20&%20Watkins%20(2010)%20WAIS-IV%20H-EFA.pdf'],
+  ['Carpenter, P. A., Just, M. A. & Shell, P. (1990). What one intelligence test measures. Psychological Review 97. 57% as cited in Little et al. (2014)', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3968765'],
+  ['Chierchia, G. et al. (2019). The matrix reasoning item bank (MaRs-IB). Royal Society Open Science', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6837216'],
+  ['Chmitorz, A. et al. (2018). Population-based validation of a German version of the Brief Resilience Scale. PLoS ONE 13 (CC BY)', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5811014'],
+  ['Condon, D. M. & Revelle, W. (2014). The International Cognitive Ability Resource. Intelligence 43', 'https://personality-project.org/revelle/publications/condon.icar.14.pdf'],
+  ['Ekstrom, R. B. et al. (1976). Manual for Kit of Factor-Referenced Cognitive Tests. ETS'],
+  ['Giofrè, D. et al. (2022). The impasse on gender differences in intelligence: a meta-analysis on WISC batteries. Educational Psychology Review', 'https://link.springer.com/article/10.1007/s10648-022-09705-1'],
+  ['Haladyna, T. M., Downing, S. M. & Rodriguez, M. C. (2002). A review of multiple-choice item-writing guidelines. Applied Measurement in Education'],
+  ['Hass, R. W., Rivera, M. & Silvia, P. J. (2018). On the dependability and feasibility of layperson ratings of divergent thinking. Frontiers in Psychology', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6099101'],
+  ['Hirnstein, M. et al. (2023). Sex/gender differences in verbal fluency and verbal-episodic memory. Perspectives on Psychological Science', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9896545'],
+  ['Hyde, J. S. & Linn, M. C. (1988). Gender differences in verbal ability: a meta-analysis. Psychological Bulletin 104'],
+  ['International Personality Item Pool (IPIP), public domain', 'https://ipip.ori.org/'],
+  ['Salthouse, T. A. (2019). Trajectories of normal cognitive aging. Psychology and Aging 34', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6367038'],
+  ['Shepard, R. N. & Metzler, J. (1971). Mental rotation of three-dimensional objects. Science 171', 'https://plato.stanford.edu/archives/spr2012/entries/mental-imagery/mental-rotation.html'],
+  ['Smith, B. W. et al. (2008). The Brief Resilience Scale. International Journal of Behavioral Medicine 15'],
+  ['Stevens, M. J. & Campion, M. A. (1994). The knowledge, skill, and ability requirements for teamwork. Journal of Management 20'],
+  ['Sun, L., Liu, Y. & Luo, F. (2019). Automatic generation of number series reasoning items of high difficulty. Frontiers in Psychology', 'https://www.frontiersin.org/articles/10.3389/fpsyg.2019.00884'],
+  ['Voyer, D., Voyer, S. & Bryden, M. P. (1995). Magnitude of sex differences in spatial abilities. Psychological Bulletin 117. d values as cited in Hirnstein et al. (2023)'],
+  ['Young, S. R. & Keith, T. Z. (2020). An examination of the convergent validity of the ICAR16 and WAIS-IV. Journal of Psychoeducational Assessment', 'https://journals.sagepub.com/doi/10.1177/0734282920943455'],
+  ['Yuan, L. et al. (2019). Gender differences in large-scale and small-scale spatial ability. Frontiers in Behavioral Neuroscience', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6591491'],
+];
+
+const METHOD = {
+  de: {
+    lead: 'Hier steht, woher die Aufgaben kommen, wie aus Antworten ein IQ-Bereich wird und welche Zahlen gemessen und welche nur angenommen sind.',
+    src: 'Quellen', tags: { src: 'belegt', est: 'Annahme' }, cols: ['Baustein', 'Wert', 'Status'],
+    parts: [
+      ['Woher die Aufgaben kommen', [
+        'Alle Denkaufgaben sind neu erstellt. Aufgaben aus geschützten Tests wie Raven, WAIS oder ICAR sind nicht enthalten: Sie dürfen nicht öffentlich im Netz stehen und wären wertlos, sobald viele sie kennen.',
+        'Die Matrizen folgen der Regel-Einteilung von Carpenter, Just und Shell (1990): feste Werte, schrittweise Veränderung, Verteilung von drei Werten, Addition und Löschen doppelter Elemente. In ihrer Analyse erklärte die Anzahl Regeln 57 % der Varianz der Lösungsquoten.',
+        'Jede Matrix hat acht Antworten aus allen Kombinationen von drei Merkmalen. Jedes Merkmal kommt gleich oft vor, deshalb verraten die Antworten allein nichts.',
+        'Die 3D-Figuren gehen auf Shepard und Metzler (1971) zurück, das Papierfalten auf Ekstrom und Kollegen (1976). Richtige und falsche Antworten sind geometrisch berechnet und nachgeprüft.',
+        'Bei Zahlenreihen tippst du die Lösung selbst ein, damit Raten nichts bringt. Sprach- und Wissensfragen folgen den Regeln von Haladyna und Kollegen (2002): genau eine beste Antwort, keine Hinweise im Text. Der Wortschatz ist für Deutsch und Englisch getrennt entwickelt.',
+      ]],
+      ['Wie die Auswertung rechnet', [
+        'Gezählt wird nicht nur, wie viele Aufgaben du löst, sondern auch welche. Eine schwere Aufgabe sagt mehr über hohe Werte aus als eine leichte. Das Verfahren heisst Item-Response-Theorie (3PL-Modell) und wird auch in professionellen Tests verwendet. Die Ratewahrscheinlichkeit ist eingerechnet.',
+        'Jeder der vier Bereiche bekommt einen eigenen Wert. Der Gesamt-IQ fasst alle vier zusammen, wie es bei den üblichen IQ-Tests gemacht wird. Weil die Bereiche zusammenhängen, hilft jeder auch bei der Schätzung der anderen. Die Skala ist die übliche: Durchschnitt 100, Standardabweichung 15, verglichen mit Gleichaltrigen.',
+        'Übersprungene Aufgaben und abgelaufene Zeit zählen als nicht gelöst. Sehr schnelle falsche Antworten werden erkannt und beim Ergebnis erwähnt.',
+        'Der angezeigte Bereich enthält zwei Unsicherheiten: den Messfehler deiner Antworten und 5 IQ-Punkte dafür, dass die Schwierigkeiten noch nicht an einer Stichprobe gemessen sind. Typisch sind ±10 Punkte im Volltest und ±12 im Kurztest. Über 135 und unter 70 kann der Test kaum noch unterscheiden. Dann steht oben nur die Grenze, der rechnerische Wert steht unter «Alle Werte».',
+      ]],
+      ['Wie genau das ist', [
+        'In einer Simulation mit je 1500 künstlichen Personen, bei denen die Aufgaben absichtlich leichter oder schwerer waren als angenommen, lag der wahre Wert je nach Annahme in 90 bis 94 % der Fälle im angezeigten Bereich. Der typische Fehler betrug beim Volltest 5 bis 6 IQ-Punkte, beim Kurztest 6 bis 7. Der reine Messfehler ist beim Volltest rund 30 % kleiner.',
+        'Die Werte folgen der üblichen IQ-Kurve. In einer Simulation mit je 3000 Personen lag der Durchschnitt bei 100 und die Standardabweichung bei 15, und etwa zwei Drittel lagen zwischen 85 und 115. Das gilt, solange die geschätzten Schwierigkeiten stimmen. Sind sie falsch, kann sich die ganze Kurve verschieben, in unserer Simulation meist um etwa 4 Punkte.',
+        'Das zeigt, dass die Rechnung stimmt. Es ersetzt keine Studie mit echten Menschen, und für diesen Test gibt es noch keine. Ein anderer kurzer Test mit ähnlichen Aufgabentypen, der ICAR16, korrelierte in einer kleinen Studie mit 97 Studierenden mit r = 0,81 mit dem WAIS-IV (Young und Keith, 2020).',
+        'Eine Metaanalyse mit Schulkindern fand beim fluiden Denken kaum Geschlechtsunterschiede, bei visuellen Aufgaben und beim Wissen einen Vorteil der Jungen (Giofrè et al., 2022). Beim Drehen von 3D-Figuren liegen Männer im Schnitt 0,56 Standardabweichungen höher (Voyer et al., 1995), eine ältere Metaanalyse kam auf 0,73. Beim Wortschatz gibt es praktisch keinen Unterschied (Hyde und Linn, 1988).',
+      ]],
+      ['Die Zusatzprofile', [
+        'EQ: Zehn Situationen, deren Lösung aus der Bewertungstheorie der Gefühle folgt (zum Beispiel: Jemand anderes verursacht unfair einen Schaden, also Ärger). Dazu Aussagen aus dem frei verfügbaren IPIP-Pool. Die deutsche Übersetzung ist unsere eigene und nicht separat geprüft.',
+        'SQ: Acht Situationen nach den Teamfähigkeiten von Stevens und Campion (1994), etwa aktives Zuhören und Lösungen, die beiden Seiten nützen. Teilweise gute Antworten geben halbe Punkte. Dazu IPIP-Aussagen.',
+        'AQ: Der Begriff stammt aus Ratgebern. Gemessen wird Resilienz mit der Brief Resilience Scale (Smith et al., 2008; deutsche Fassung Chmitorz et al., 2018). Der Vergleich nutzt eine repräsentative deutsche Umfrage mit 1128 Erwachsenen.',
+        'CQ: Ideen zu einem Ziegelstein in drei Minuten (gezählt wird die Anzahl, nicht die Originalität), Wörter verbinden und IPIP-Aussagen. Der Vergleichswert von 6,8 Ideen stammt aus einer Studie mit 80 Personen (Hass et al., 2018).',
+        'Selbsteinschätzungen zeigen, wie du dich siehst. Sie sind leicht zu beeinflussen und nicht mit einem IQ vergleichbar.',
+      ]],
+    ],
+    tableT: 'Was belegt ist und was Annahme',
+    table: [
+      ['Fluides Denken nach Alter, ab 25', '−0,25 Standardabweichungen pro Jahrzehnt, ab 60 stärker (Salthouse, 2019). Vergleich verschiedener Altersgruppen; wer dieselben Personen begleitet, findet bis etwa 60 keinen Abfall.', 'src'],
+      ['Wortschatz nach Alter, ab 25', 'fast stabil bis etwa 65 (Salthouse, 2019)', 'src'],
+      ['Fluides Denken, 12 bis 18 Jahre', 'Verlauf nach MaRs-IB, abgeschwächt', 'est'],
+      ['Wissen und Wortschatz unter 25', 'noch im Aufbau, grobe Schätzung', 'est'],
+      ['Räumliches und verbales Denken nach Alter', 'aus den beiden Kurven oben abgeleitet', 'est'],
+      ['Zusammenhang der Bereiche mit g', '0,80 (vergleichbare einzelne WAIS-IV-Untertests: 0,64 bis 0,71; Canivez und Watkins, 2010)', 'est'],
+      ['Schwierigkeit jeder Aufgabe', 'aus Aufgabentyp und Anzahl Regeln geschätzt, grob an ICAR-Lösungsquoten orientiert', 'est'],
+      ['Unsicherheit der Normen', '5 IQ-Punkte', 'est'],
+      ['3D-Drehung nach Geschlecht', 'd = 0,56 (Voyer et al., 1995)', 'src'],
+      ['Länder', 'kein Vergleich, weil verlässliche IQ-Daten fehlen', 'src'],
+    ],
+  },
+  en: {
+    lead: 'This page explains where the tasks come from, how answers become an IQ range, and which numbers are measured and which are only assumed.',
+    src: 'Sources', tags: { src: 'sourced', est: 'assumption' }, cols: ['Component', 'Value', 'Status'],
+    parts: [
+      ['Where the tasks come from', [
+        'All reasoning tasks are newly made. Tasks from protected tests such as Raven, WAIS or ICAR are not included: they may not be posted publicly and would lose their value once many people know them.',
+        'The matrices follow the rule types described by Carpenter, Just and Shell (1990): constant values, stepwise change, distribution of three values, addition, and removal of doubles. In their analysis the number of rules explained 57% of the variance in accuracy rates.',
+        'Each matrix has eight answers built from all combinations of three features. Every feature appears equally often, so the answers alone give nothing away.',
+        'The 3D figures go back to Shepard and Metzler (1971), paper folding to Ekstrom and colleagues (1976). Right and wrong answers are computed geometrically and double-checked.',
+        'In the number series you type the answer yourself, so guessing does not help. Language and knowledge questions follow the rules of Haladyna and colleagues (2002): exactly one best answer, no clues in the wording. Vocabulary was developed separately for German and English.',
+      ]],
+      ['How scoring works', [
+        'What counts is not only how many tasks you solve but also which ones. A hard task says more about high scores than an easy one. The approach is called item response theory (3PL model) and is also used in professional tests. The chance of guessing is taken into account.',
+        'Each of the four areas gets its own value. The total IQ combines all four, as the usual IQ tests do. Because the areas are related, each one also helps to estimate the others. The scale is the usual one: average 100, standard deviation 15, compared with people of your age.',
+        'Skipped tasks and tasks that run out of time count as not solved. Very fast wrong answers are detected and mentioned with your result.',
+        'The range you see contains two uncertainties: the measurement error of your answers, and 5 IQ points because the difficulties have not yet been measured in a sample. Typical values are ±10 points in the full test and ±12 in the short test. Above 135 and below 70 the test can hardly tell people apart. In that case only the limit is shown at the top, and the calculated value appears under “All values”.',
+      ]],
+      ['How accurate it is', [
+        'In a simulation with 1500 artificial people per condition, in which tasks were deliberately easier or harder than assumed, the true value was inside the displayed range in 90 to 94% of cases, depending on the assumptions. The typical error was 5 to 6 IQ points in the full test and 6 to 7 in the short test. Pure measurement error is about 30% smaller in the full test.',
+        'The values follow the usual IQ curve. In a simulation with 3000 people per condition the average was 100 and the standard deviation 15, and about two thirds were between 85 and 115. This holds as long as the estimated difficulties are right. If they are wrong, the whole curve can shift, in our simulation usually by about 4 points.',
+        'This shows that the calculation works. It does not replace a study with real people, and there is none for this test yet. Another short test with similar kinds of task, the ICAR16, correlated r = .81 with the WAIS-IV in a small study with 97 students (Young and Keith, 2020).',
+        'A meta-analysis with schoolchildren found hardly any gender difference in fluid reasoning, but an advantage for boys in visual tasks and knowledge (Giofrè et al., 2022). In rotating 3D figures men score 0.56 standard deviations higher on average (Voyer et al., 1995); an older meta-analysis arrived at 0.73. Vocabulary shows practically no difference (Hyde and Linn, 1988).',
+      ]],
+      ['The extra profiles', [
+        'EQ: ten situations whose answer follows from the appraisal theory of emotion (for example, somebody else unfairly causes harm, so anger). Plus statements from the public-domain IPIP pool.',
+        'SQ: eight situations based on the teamwork skills of Stevens and Campion (1994), such as active listening and solutions that benefit both sides. Partly good answers earn half a point. Plus IPIP statements.',
+        'AQ: the term comes from self-help books. What is measured is resilience, using the Brief Resilience Scale (Smith et al., 2008). The comparison uses a representative German survey of 1,128 adults (Chmitorz et al., 2018).',
+        'CQ: ideas for a brick in three minutes (we count the number, not the originality), linking words, and IPIP statements. The comparison value of 6.8 ideas comes from a study with 80 people (Hass et al., 2018).',
+        'Self-ratings show how you see yourself. They are easy to influence and cannot be compared with an IQ.',
+      ]],
+    ],
+    tableT: 'What is sourced and what is assumed',
+    table: [
+      ['Fluid reasoning by age, from 25', '−0.25 standard deviations per decade, faster after 60 (Salthouse, 2019). Compares different age groups; following the same people shows no decline until about 60.', 'src'],
+      ['Vocabulary by age, from 25', 'almost stable until about 65 (Salthouse, 2019)', 'src'],
+      ['Fluid reasoning, ages 12 to 18', 'course as in MaRs-IB, damped', 'est'],
+      ['Knowledge and vocabulary under 25', 'still growing, rough estimate', 'est'],
+      ['Spatial and verbal reasoning by age', 'derived from the two curves above', 'est'],
+      ['Link between the areas and g', '.80 (comparable single WAIS-IV subtests: .64 to .71; Canivez and Watkins, 2010)', 'est'],
+      ['Difficulty of each task', 'estimated from task type and number of rules, roughly guided by ICAR solution rates', 'est'],
+      ['Uncertainty of the norms', '5 IQ points', 'est'],
+      ['3D rotation by gender', 'd = 0.56 (Voyer et al., 1995)', 'src'],
+      ['Countries', 'no comparison because reliable IQ data are missing', 'src'],
+    ],
+  },
+};
+const PRIVACY = {
+  de: { lead: 'Kurz gesagt: Deine Antworten bleiben in deinem Browser. Erst wenn du dir das Ergebnis per E-Mail schickst, werden Ergebnisdaten übertragen.',
+    contact: 'Kontakt', parts: [
+      ['Im Browser', ['Alter, Geschlecht, Land, Antworten und Ergebnis liegen nur im Sitzungsspeicher dieses Tabs. Sie verschwinden, wenn du den Tab schliesst oder auf «Ergebnis löschen» klickst.', 'Dauerhaft merkt sich dein Browser nur zwei Dinge: deine Sprache und dass du den Test schon einmal gemacht hast.', 'Es gibt keine Cookies von uns, keine Werbung, keine Besucherstatistik und keine Konten.']],
+      ['Wenn du dir das Ergebnis per E-Mail schickst', ['Übertragen werden deine E-Mail-Adresse, die Sprache und deine Ergebniswerte. Alter, Geschlecht, Land und einzelne Antworten gehören nicht dazu.', 'Unser Server prüft die Angaben, verschickt die E-Mail und speichert weder Adresse noch Ergebnis. Für das Tageslimit bleibt bis zum nächsten Versandtag ein verkürzter Prüfwert der Adresse (Hash) im Versandskript bei Google. Eine Kopie der E-Mail liegt im Ordner «Gesendet» des Versandkontos bei Google, bis sie dort gelöscht wird.', 'Damit niemand das Formular missbraucht, prüft Cloudflare Turnstile, ob ein Mensch es benutzt. Der Dienst wird erst geladen, wenn du ins E-Mail-Formular klickst.']],
+      ['Beteiligte Dienste', ['Cloudflare liefert die Website aus und sieht dabei technisch bedingt deine IP-Adresse. Google (Gmail) verschickt die E-Mail. Beide können Daten ausserhalb der Schweiz und der EU verarbeiten, auch in den USA.']],
+      ['Deine Rechte', ['Du kannst Auskunft über Daten zu deiner Person und deren Löschung verlangen. Grundlage für den Versand ist deine Einwilligung, die du vor dem Absenden gibst.']],
+    ] },
+  en: { lead: 'In short: your answers stay in your browser. Result data is only transmitted if you send yourself the result by e-mail.',
+    contact: 'Contact', parts: [
+      ['In your browser', ['Age, gender, country, answers and result are kept only in this tab’s session storage. They disappear when you close the tab or click “Delete result”.', 'Your browser permanently remembers only two things: your language and that you have taken the test before.', 'We set no cookies and there are no ads, no visitor statistics and no accounts.']],
+      ['If you send yourself the result by e-mail', ['We transmit your e-mail address, the language and your result values. Age, gender, country and individual answers are not included.', 'Our server checks the data, sends the e-mail and stores neither the address nor the result. For the daily limit, a shortened check value of the address (hash) stays in the sending script at Google until the next day on which mails are sent. A copy of the e-mail stays in the “Sent” folder of the sending account at Google until it is deleted there.', 'To prevent abuse of the form, Cloudflare Turnstile checks that a human is using it. The service is only loaded once you click into the e-mail form.']],
+      ['Services involved', ['Cloudflare delivers the website and, for technical reasons, sees your IP address. Google (Gmail) sends the e-mail. Both may process data outside Switzerland and the EU, including in the USA.']],
+      ['Your rights', ['You can ask for information about data relating to you and for its deletion. Sending is based on the consent you give before you submit the form.']],
+    ] },
+};
+// Served by GitHub Pages (tools/build-pages.sh sets this) there is no mail server and no
+// Cloudflare, so the privacy text has to say something else there.
+const HOST = document.querySelector('meta[name="iq-host"]')?.content || '';
+const STATIC = {
+  de: { mail: ['Wenn du dir das Ergebnis per E-Mail schickst', ['Die Website verschickt selbst keine E-Mails. Der Knopf öffnet dein eigenes Mailprogramm mit dem fertigen Text. An uns geht dabei nichts.']],
+    serv: ['Beteiligte Dienste', ['GitHub (GitHub Pages) liefert die Website aus und sieht dabei technisch bedingt deine IP-Adresse. GitHub kann Daten ausserhalb der Schweiz und der EU verarbeiten, auch in den USA.']],
+    right: ['Deine Rechte', ['Wir speichern keine Daten über dich. Fragen kannst du über die Projektseite auf GitHub stellen. Schreib dort nichts Persönliches hinein, denn die Beiträge sind öffentlich.']] },
+  en: { mail: ['If you send yourself the result by e-mail', ['The website does not send e-mails itself. The button opens your own mail program with the finished text. Nothing is sent to us.']],
+    serv: ['Services involved', ['GitHub (GitHub Pages) delivers the website and, for technical reasons, sees your IP address. GitHub may process data outside Switzerland and the EU, including in the USA.']],
+    right: ['Your rights', ['We store no data about you. You can ask questions on the project page on GitHub. Do not post anything personal there, because posts are public.']] },
+};
+const page = (title, lead, ...kids) => h('div', { class: 'wrap' }, h('section', {}, h('div', { class: 'head' }, h('h1', { class: 'small', tabindex: '-1' }, title), h('p', { class: 'lead' }, lead)), h('div', { class: 'prose' }, kids)));
+const block = ([title, ps]) => h('section', {}, h('h2', {}, title), ps.map((p) => h('p', {}, p)));
+
+export function methodView() {
+  const m = METHOD[getLang()];
+  return page(t('method.title'), m.lead, m.parts.map(block),
+    h('section', {}, h('h2', {}, m.tableT), h('div', { class: 'scroll' }, h('table', {}, h('thead', {}, h('tr', {}, m.cols.map((c) => h('th', { scope: 'col' }, c)))), h('tbody', {}, m.table.map(([a, b, s]) => h('tr', {}, h('td', {}, a), h('td', {}, b), h('td', {}, h('span', { class: `tagx ${s}` }, m.tags[s])))))))),
+    h('section', {}, h('h2', {}, m.src), h('ul', { class: 'bullets' }, SRC.map(([s, u]) => h('li', { class: 'small' }, u ? link(s, u) : s)))));
+}
+export function privacyView() {
+  const p = PRIVACY[getLang()], contact = h('section', { hidden: true });
+  if (HOST) { const x = STATIC[getLang()]; return page(t('privacy.title'), p.lead, [p.parts[0], x.mail, x.serv, x.right].map(block), h('section', {}, h('p', {}, link(`${p.contact}: GitHub`, HOST)))); }
+  fetch('api/config').then((r) => (r.ok ? r.json() : null)).then((c) => { if (c?.contact) { contact.hidden = false; contact.append(h('h2', {}, p.contact), h('p', {}, c.contact)); } }).catch(() => {});
+  return page(t('privacy.title'), p.lead, p.parts.map(block), contact);
+}
