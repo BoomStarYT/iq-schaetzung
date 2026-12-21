@@ -107,7 +107,7 @@ export default {
     save: 'Save your result', saveLead: 'If you do not save it, the result is gone as soon as you close the tab.', pdf: 'Download as PDF', pdfErr: 'The PDF could not be created. Please try again.', making: 'Creating PDF',
     mail: 'Send by e-mail', mailL: 'E-mail address', consent: 'I agree that my address and my result are processed once to send this e-mail.', send: 'Send', sending: 'Sending', sent: 'Sent. Please also check your spam folder.',
     mailErr: { email: 'Please enter a valid e-mail address.', consent: 'Please confirm the processing first.', token: 'Please wait for the security check to finish and try again.', rate: 'Too many attempts. Please wait a minute.', quota: 'The daily e-mail limit has been reached. Please download the PDF or try again tomorrow.', other: 'The e-mail could not be sent. Please download the PDF.' },
-    mailOwn: 'Open in your own mail program', mailOwnHint: 'Automatic sending has not been set up here yet.',
+    mailOwn: 'Open in the installed mail program', mailOwnHint: 'Choose what you write with. Your result is already in the message, you only add the address.', mailOther: 'Outlook or Thunderbird on your computer?', mailCopy: 'Copy text', mailCopied: 'Copied. You can now paste the text anywhere.', mailCopyErr: 'Copying did not work. Please download the PDF instead.',
     again: 'New test', del: 'Delete result', none: 'There is no result yet.',
   },
   method: { title: 'Method and sources' }, privacy: { title: 'Privacy' },

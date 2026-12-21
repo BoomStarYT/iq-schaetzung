@@ -16,7 +16,9 @@ export function reportLines(S) {
 }
 export function mailBody(S) {
   const x = reportLines(S), row = ([a, b, c]) => `${a}: ${b}${c ? ` (${/^\d/.test(c) ? `${t('mailText.range')}: ` : ''}${c})` : ''}`;
-  return [t('mailText.hello'), '', row(x.total), ...x.domains.map(row), ...x.mods.map(([a, b]) => `${a}: ${b}`), '', t('mailText.foot')].join('\n');
+  return [t('mailText.hello'), '', row(x.total), ...x.domains.map((d) => row(d) + (d[3] ? '' : `, ${t('res.notCounted')}`)),
+    '', `${t('res.each')}:`, ...ORDER.filter((k) => S.result.types[k]).map((k) => `${t(`types.${k}`)}: ${t('res.solved', { a: S.result.types[k].ok, b: S.result.types[k].n })}`),
+    ...(x.mods.length ? ['', `${t('res.extra')}:`, ...x.mods.flatMap(([a, b, fs]) => [`${a}: ${b}`, ...fs.map(([n, v]) => `- ${n}: ${v}`)])] : []), '', t('mailText.foot')].join('\n');
 }
 let lib;
 const load = () => (lib ??= new Promise((ok, no) => {

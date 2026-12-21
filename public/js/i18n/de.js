@@ -109,7 +109,7 @@ export default {
     save: 'Ergebnis speichern', saveLead: 'Ohne Speichern ist das Ergebnis weg, sobald du den Tab schliesst.', pdf: 'Als PDF herunterladen', pdfErr: 'Das PDF konnte nicht erstellt werden. Bitte versuch es nochmals.', making: 'PDF wird erstellt',
     mail: 'Per E-Mail schicken', mailL: 'E-Mail-Adresse', consent: 'Ich bin einverstanden, dass meine Adresse und mein Ergebnis einmalig für diese E-Mail verarbeitet werden.', send: 'Senden', sending: 'Wird gesendet', sent: 'Verschickt. Schau auch im Spam-Ordner nach.',
     mailErr: { email: 'Bitte gib eine gültige E-Mail-Adresse ein.', consent: 'Bitte bestätige zuerst die Verarbeitung.', token: 'Bitte warte, bis die Sicherheitsprüfung fertig ist, und versuch es nochmals.', rate: 'Zu viele Versuche. Bitte warte eine Minute.', quota: 'Das Tageslimit für E-Mails ist erreicht. Bitte lade das PDF herunter oder versuch es morgen.', other: 'Die E-Mail konnte nicht verschickt werden. Bitte lade das PDF herunter.' },
-    mailOwn: 'Im eigenen Mailprogramm öffnen', mailOwnHint: 'Der automatische Versand ist hier noch nicht eingerichtet.',
+    mailOwn: 'Im installierten Mailprogramm öffnen', mailOwnHint: 'Wähle, womit du schreibst. Dein Ergebnis steht schon in der Nachricht, du trägst nur noch die Adresse ein.', mailOther: 'Outlook oder Thunderbird auf dem PC?', mailCopy: 'Text kopieren', mailCopied: 'Kopiert. Du kannst den Text jetzt überall einfügen.', mailCopyErr: 'Kopieren hat nicht geklappt. Lade stattdessen das PDF herunter.',
     again: 'Neuer Test', del: 'Ergebnis löschen', none: 'Noch kein Ergebnis vorhanden.',
   },
   method: { title: 'Methode und Quellen' }, privacy: { title: 'Datenschutz' },
