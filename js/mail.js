@@ -15,6 +15,11 @@ const loadTurnstile = () => (script ??= new Promise((ok, no) => {
   s.onerror = () => { script = null; no(new Error('turnstile')); };
   document.head.append(s);
 }));
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch { /* try the older way */ }
+  const a = h('textarea', { class: 'sr', readonly: true }); a.value = text; document.body.append(a); a.select();
+  try { return document.execCommand('copy'); } catch { return false; } finally { a.remove(); }
+}
 const cut = (r) => ({ iq: r.iq, lo: r.lo, hi: r.hi, cap: r.capped || '' });
 export const payload = (S) => ({
   total: cut(S.result.total),
@@ -24,7 +29,16 @@ export const payload = (S) => ({
 
 export function mailForm(S, plain) {
   const box = h('div', { class: 'stack' });
-  const own = () => box.replaceChildren(h('p', { class: 'small mute' }, t('res.mailOwnHint')), h('div', {}, h('a', { class: 'btn', href: `mailto:?subject=${encodeURIComponent(t('mailText.subject'))}&body=${encodeURIComponent(plain())}` }, t('res.mailOwn'))));
+  // Without a mail server: open a finished message in the person's own mail service.
+  // mailto: alone does nothing on a PC without a mail program, so it is only one option.
+  const own = () => {
+    const su = encodeURIComponent(t('mailText.subject')), body = encodeURIComponent(plain()), done = h('p', { class: 'small', role: 'status' });
+    const web = (label, href, cls = '') => h('a', { class: `btn ${cls}`, href, target: '_blank', rel: 'noopener noreferrer' }, label);
+    const copy = btn(t('res.mailCopy'), async () => { done.textContent = t((await copyText(plain())) ? 'res.mailCopied' : 'res.mailCopyErr'); });
+    box.replaceChildren(h('p', { class: 'small mute' }, t('res.mailOwnHint')),
+      h('div', { class: 'row' }, web('Gmail', `https://mail.google.com/mail/?view=cm&fs=1&su=${su}&body=${body}`, 'primary'), web('Outlook', `https://outlook.live.com/mail/0/deeplink/compose?subject=${su}&body=${body}`), copy),
+      h('p', { class: 'small mute' }, `${t('res.mailOther')} `, h('a', { href: `mailto:?subject=${su}&body=${body}` }, t('res.mailOwn'))), done);
+  };
   getConfig().then((c) => {
     if (!c || !c.mail || !c.sitekey) { own(); return; }
     let token = '', widget = null;

@@ -136,10 +136,10 @@ const PRIVACY = {
 // Cloudflare, so the privacy text has to say something else there.
 const HOST = document.querySelector('meta[name="iq-host"]')?.content || '';
 const STATIC = {
-  de: { mail: ['Wenn du dir das Ergebnis per E-Mail schickst', ['Die Website verschickt selbst keine E-Mails. Der Knopf öffnet dein eigenes Mailprogramm mit dem fertigen Text. An uns geht dabei nichts.']],
+  de: { mail: ['Wenn du dir das Ergebnis per E-Mail schickst', ['Die Website verschickt selbst keine E-Mails, und an uns geht nichts. Klickst du auf Gmail oder Outlook, öffnet sich dort eine neue Nachricht mit deinem Ergebnis. Der Text geht dabei an Google oder Microsoft. Beim Kopieren und beim installierten Mailprogramm bleibt er zuerst auf deinem Gerät.']],
     serv: ['Beteiligte Dienste', ['GitHub (GitHub Pages) liefert die Website aus und sieht dabei technisch bedingt deine IP-Adresse. GitHub kann Daten ausserhalb der Schweiz und der EU verarbeiten, auch in den USA.']],
     right: ['Deine Rechte', ['Wir speichern keine Daten über dich. Fragen kannst du über die Projektseite auf GitHub stellen. Schreib dort nichts Persönliches hinein, denn die Beiträge sind öffentlich.']] },
-  en: { mail: ['If you send yourself the result by e-mail', ['The website does not send e-mails itself. The button opens your own mail program with the finished text. Nothing is sent to us.']],
+  en: { mail: ['If you send yourself the result by e-mail', ['The website does not send e-mails itself, and nothing is sent to us. If you click Gmail or Outlook, a new message with your result opens there. The text is then passed to Google or Microsoft. If you copy it or use an installed mail program, it stays on your device at first.']],
     serv: ['Services involved', ['GitHub (GitHub Pages) delivers the website and, for technical reasons, sees your IP address. GitHub may process data outside Switzerland and the EU, including in the USA.']],
     right: ['Your rights', ['We store no data about you. You can ask questions on the project page on GitHub. Do not post anything personal there, because posts are public.']] },
 };
