@@ -1,6 +1,6 @@
 import { h, btn, progress, ask, say } from '../ui.js';
 import { t, getLang } from '../i18n.js';
-import { S, save, reset, markDone } from '../state.js';
+import { S, save, reset, markDone, nextPart } from '../state.js';
 import { sections, warmup, secondsFor, SECONDS } from '../battery.js';
 import { itemView } from '../item-view.js';
 import { evaluate } from '../evaluate.js';
@@ -70,7 +70,7 @@ export function testView(go) {
   };
   const draw = () => {
     stop();
-    if (R.s >= secs.length) { S.result = evaluate(S); markDone(); save(); go('result'); return; }
+    if (R.s >= secs.length) { S.result = evaluate(S); markDone(); save(); go(nextPart()); return; }
     const { type, items } = secs[R.s];
     if (!R.open) {
       root.replaceChildren(introScreen({ over: t('run.step', { a: R.s + 1, b: secs.length }), type, info: `${t('run.count', { n: items.length })}, ${t('run.perItem', { s: Math.max(SECONDS[type], ...items.map(secondsFor)) })}. ${t('run.pause')}`, begin: () => { R.open = true; R.left = null; save(); draw(); }, extra: btn(t('run.quit'), quit, 'quiet') }));

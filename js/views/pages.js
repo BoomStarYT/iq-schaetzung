@@ -2,6 +2,7 @@ import { h, link } from '../ui.js';
 import { t, getLang } from '../i18n.js';
 
 const SRC = [
+  ['Brysbaert, M. (2019). How many words do we read per minute? A review and meta-analysis of reading rate. Journal of Memory and Language 109'],
   ['Canivez, G. L. & Watkins, M. W. (2010). Investigation of the factor structure of the WAIS-IV: exploratory and higher order factor analyses. Psychological Assessment 22', 'https://www.ux1.eiu.edu/~glcanivez/Adobe%20pdf/Publications-Papers/Canivez%20&%20Watkins%20(2010)%20WAIS-IV%20H-EFA.pdf'],
   ['Carpenter, P. A., Just, M. A. & Shell, P. (1990). What one intelligence test measures. Psychological Review 97. 57% as cited in Little et al. (2014)', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3968765'],
   ['Chierchia, G. et al. (2019). The matrix reasoning item bank (MaRs-IB). Royal Society Open Science', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6837216'],
@@ -14,6 +15,10 @@ const SRC = [
   ['Hirnstein, M. et al. (2023). Sex/gender differences in verbal fluency and verbal-episodic memory. Perspectives on Psychological Science', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9896545'],
   ['Hyde, J. S. & Linn, M. C. (1988). Gender differences in verbal ability: a meta-analysis. Psychological Bulletin 104'],
   ['International Personality Item Pool (IPIP), public domain', 'https://ipip.ori.org/'],
+  ['Kane, M. J., Hambrick, D. Z. & Conway, A. R. A. (2005). Working memory capacity and fluid intelligence are strongly related constructs. Psychological Bulletin 131', 'https://pubmed.ncbi.nlm.nih.gov/15631552/'],
+  ['Kessels, R. P. C. et al. (2000). The Corsi Block-Tapping Task: standardization and normative data. Applied Neuropsychology 7. As described by PsyToolkit', 'https://www.psytoolkit.org/experiment-library/corsi.html'],
+  ['Monaco, M. et al. (2013). Forward and backward span for verbal and visuo-spatial data. Neurological Sciences 34, with the corrected tables of the erratum', 'https://link.springer.com/content/pdf/10.1007/s10072-014-2019-7.pdf'],
+  ['OECD (2019). PISA 2018 Assessment and Analytical Framework, chapter on reading literacy'],
   ['Salthouse, T. A. (2019). Trajectories of normal cognitive aging. Psychology and Aging 34', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6367038'],
   ['Shepard, R. N. & Metzler, J. (1971). Mental rotation of three-dimensional objects. Science 171', 'https://plato.stanford.edu/archives/spr2012/entries/mental-imagery/mental-rotation.html'],
   ['Smith, B. W. et al. (2008). The Brief Resilience Scale. International Journal of Behavioral Medicine 15'],
@@ -48,12 +53,18 @@ const METHOD = {
         'Das zeigt, dass die Rechnung stimmt. Es ersetzt keine Studie mit echten Menschen, und für diesen Test gibt es noch keine. Ein anderer kurzer Test mit ähnlichen Aufgabentypen, der ICAR16, korrelierte in einer kleinen Studie mit 97 Studierenden mit r = 0,81 mit dem WAIS-IV (Young und Keith, 2020).',
         'Eine Metaanalyse mit Schulkindern fand beim fluiden Denken kaum Geschlechtsunterschiede, bei visuellen Aufgaben und beim Wissen einen Vorteil der Jungen (Giofrè et al., 2022). Beim Drehen von 3D-Figuren liegen Männer im Schnitt 0,56 Standardabweichungen höher (Voyer et al., 1995), eine ältere Metaanalyse kam auf 0,73. Beim Wortschatz gibt es praktisch keinen Unterschied (Hyde und Linn, 1988).',
       ]],
-      ['Die Zusatzprofile', [
+      ['EQ, SQ, AQ und CQ', [
         'EQ: Zehn Situationen, deren Lösung aus der Bewertungstheorie der Gefühle folgt (zum Beispiel: Jemand anderes verursacht unfair einen Schaden, also Ärger). Dazu Aussagen aus dem frei verfügbaren IPIP-Pool. Die deutsche Übersetzung ist unsere eigene und nicht separat geprüft.',
         'SQ: Acht Situationen nach den Teamfähigkeiten von Stevens und Campion (1994), etwa aktives Zuhören und Lösungen, die beiden Seiten nützen. Teilweise gute Antworten geben halbe Punkte. Dazu IPIP-Aussagen.',
         'AQ: Der Begriff stammt aus Ratgebern. Gemessen wird Resilienz mit der Brief Resilience Scale (Smith et al., 2008; deutsche Fassung Chmitorz et al., 2018). Der Vergleich nutzt eine repräsentative deutsche Umfrage mit 1128 Erwachsenen.',
         'CQ: Ideen zu einem Ziegelstein in drei Minuten (gezählt wird die Anzahl, nicht die Originalität), Wörter verbinden und IPIP-Aussagen. Der Vergleichswert von 6,8 Ideen stammt aus einer Studie mit 80 Personen (Hass et al., 2018).',
         'Selbsteinschätzungen zeigen, wie du dich siehst. Sie sind leicht zu beeinflussen und nicht mit einem IQ vergleichbar.',
+      ]],
+      ['Gedächtnis, Lesen und moralische Werte', [
+        'Gedächtnis: Zahlen vorwärts, Zahlen rückwärts und neun Felder in Reihenfolge (Corsi-Aufgabe, Kessels et al., 2000), mit zwei Versuchen pro Länge. Gezählt wird die längste Reihe, die du richtig wiedergibst. Verglichen wird mit 362 gesunden Erwachsenen aus Italien in deinem Alter (Monaco et al., 2013). Dort wurden die Zahlen vorgelesen, hier siehst du sie. Der Vergleich ist deshalb nur grob. Unter 20 Jahren gilt die Gruppe der 20- bis 30-Jährigen. Bei der Wörterliste steht nur die Anzahl, weil es dafür keinen Vergleich gibt.',
+        'Arbeitsgedächtnis und logisches Denken hängen eng zusammen (r etwa 0,72 zwischen latenten Faktoren; Kane et al., 2005), und manche IQ-Tests zählen es mit. Hier bleibt es getrennt, weil der Teil freiwillig ist und der Vergleich zu grob wäre.',
+        'Leseverständnis: Drei eigene Texte mit je vier Fragen. Die drei Bereiche (Informationen finden, Zusammenhänge verstehen, beurteilen und reflektieren) lehnen sich an die PISA-Studie 2018 an. Gezählt werden richtige Antworten, einen Vergleich mit anderen gibt es nicht. Das Lesetempo von 238 Wörtern pro Minute gilt für Erwachsene mit englischen Sachtexten (Brysbaert, 2019) und lässt sich nicht genau auf Deutsch übertragen.',
+        'Moralische Werte: 24 Aussagen zu sechs Werten, 23 davon aus dem frei verfügbaren IPIP-Pool, eine ist selbst geschrieben. Die Einteilung in sechs Werte und die deutsche Übersetzung sind unsere eigenen und nicht separat geprüft. Das ist eine Selbstbeschreibung und kein Urteil. Deshalb gibt es keine Gesamtnote, keinen Vergleich und keine politische Einordnung.',
       ]],
     ],
     tableT: 'Was belegt ist und was Annahme',
@@ -67,6 +78,9 @@ const METHOD = {
       ['Schwierigkeit jeder Aufgabe', 'aus Aufgabentyp und Anzahl Regeln geschätzt, grob an ICAR-Lösungsquoten orientiert', 'est'],
       ['Unsicherheit der Normen', '5 IQ-Punkte', 'est'],
       ['3D-Drehung nach Geschlecht', 'd = 0,56 (Voyer et al., 1995)', 'src'],
+      ['Merkspanne nach Alter', '362 Personen aus Italien (Monaco et al., 2013)', 'src'],
+      ['Übertragung der Merkspanne auf gezeigte statt vorgelesene Zahlen', 'als gleich angenommen', 'est'],
+      ['Schwierigkeit der Lesefragen', 'selbst festgelegt, noch nicht an Personen gemessen. In einem Versuch mit KI-Modellen liess sich gut die Hälfte auch ohne Text erraten.', 'est'],
       ['Länder', 'kein Vergleich, weil verlässliche IQ-Daten fehlen', 'src'],
     ],
   },
@@ -93,12 +107,18 @@ const METHOD = {
         'This shows that the calculation works. It does not replace a study with real people, and there is none for this test yet. Another short test with similar kinds of task, the ICAR16, correlated r = .81 with the WAIS-IV in a small study with 97 students (Young and Keith, 2020).',
         'A meta-analysis with schoolchildren found hardly any gender difference in fluid reasoning, but an advantage for boys in visual tasks and knowledge (Giofrè et al., 2022). In rotating 3D figures men score 0.56 standard deviations higher on average (Voyer et al., 1995); an older meta-analysis arrived at 0.73. Vocabulary shows practically no difference (Hyde and Linn, 1988).',
       ]],
-      ['The extra profiles', [
+      ['EQ, SQ, AQ and CQ', [
         'EQ: ten situations whose answer follows from the appraisal theory of emotion (for example, somebody else unfairly causes harm, so anger). Plus statements from the public-domain IPIP pool.',
         'SQ: eight situations based on the teamwork skills of Stevens and Campion (1994), such as active listening and solutions that benefit both sides. Partly good answers earn half a point. Plus IPIP statements.',
         'AQ: the term comes from self-help books. What is measured is resilience, using the Brief Resilience Scale (Smith et al., 2008). The comparison uses a representative German survey of 1,128 adults (Chmitorz et al., 2018).',
         'CQ: ideas for a brick in three minutes (we count the number, not the originality), linking words, and IPIP statements. The comparison value of 6.8 ideas comes from a study with 80 people (Hass et al., 2018).',
         'Self-ratings show how you see yourself. They are easy to influence and cannot be compared with an IQ.',
+      ]],
+      ['Memory, reading and moral values', [
+        'Memory: digits forward, digits backward and nine squares in order (Corsi task, Kessels et al., 2000), with two trials per length. What counts is the longest row you repeat correctly. You are compared with 362 healthy adults of your age from Italy (Monaco et al., 2013). There the digits were read aloud, here you see them, so the comparison is only rough. Under 20, the group aged 20 to 30 is used. For the word list we only show the number, because there is no comparison for it.',
+        'Working memory and reasoning are closely related (r about .72 between latent factors; Kane et al., 2005), and some IQ tests include it in the total. Here it stays separate because the part is optional and the comparison would be too rough.',
+        'Reading comprehension: three texts of our own with four questions each. The three areas (finding information, understanding connections, evaluating and reflecting) are based on the PISA 2018 study. Correct answers are counted; there is no comparison with other people. The reading speed of 238 words per minute applies to adults reading English non-fiction (Brysbaert, 2019).',
+        'Moral values: 24 statements about six values, 23 of them from the public-domain IPIP pool, one written by us. The grouping into six values is our own and has not been tested separately, and neither has the German translation. This is a self-description and not a judgement. That is why there is no overall score, no comparison and no political label.',
       ]],
     ],
     tableT: 'What is sourced and what is assumed',
@@ -112,6 +132,9 @@ const METHOD = {
       ['Difficulty of each task', 'estimated from task type and number of rules, roughly guided by ICAR solution rates', 'est'],
       ['Uncertainty of the norms', '5 IQ points', 'est'],
       ['3D rotation by gender', 'd = 0.56 (Voyer et al., 1995)', 'src'],
+      ['Memory span by age', '362 people from Italy (Monaco et al., 2013)', 'src'],
+      ['Using these spans for digits that are shown instead of read aloud', 'assumed to be equal', 'est'],
+      ['Difficulty of the reading questions', 'set by us, not yet measured with people. In a trial with AI models, a good half could be guessed without the text.', 'est'],
       ['Countries', 'no comparison because reliable IQ data are missing', 'src'],
     ],
   },
@@ -119,14 +142,14 @@ const METHOD = {
 const PRIVACY = {
   de: { lead: 'Kurz gesagt: Deine Antworten bleiben in deinem Browser. Erst wenn du dir das Ergebnis per E-Mail schickst, werden Ergebnisdaten übertragen.',
     contact: 'Kontakt', parts: [
-      ['Im Browser', ['Alter, Geschlecht, Land, Antworten und Ergebnis liegen nur im Sitzungsspeicher dieses Tabs. Sie verschwinden, wenn du den Tab schliesst oder auf «Ergebnis löschen» klickst.', 'Dauerhaft merkt sich dein Browser nur zwei Dinge: deine Sprache und dass du den Test schon einmal gemacht hast.', 'Es gibt keine Cookies von uns, keine Werbung, keine Besucherstatistik und keine Konten.']],
+      ['Im Browser', ['Alter, Geschlecht, Land, Antworten und Ergebnis liegen nur im Sitzungsspeicher dieses Tabs. Sie verschwinden, wenn du den Tab schliesst oder auf «Ergebnis löschen» klickst.', 'Deine moralischen Werte sind besonders persönlich. Sie stehen nur auf der Ergebnisseite und im PDF, das du selbst herunterlädst, nie in einer E-Mail.', 'Dauerhaft merkt sich dein Browser nur zwei Dinge: deine Sprache und dass du den Test schon einmal gemacht hast.', 'Es gibt keine Cookies von uns, keine Werbung, keine Besucherstatistik und keine Konten.']],
       ['Wenn du dir das Ergebnis per E-Mail schickst', ['Übertragen werden deine E-Mail-Adresse, die Sprache und deine Ergebniswerte. Alter, Geschlecht, Land und einzelne Antworten gehören nicht dazu.', 'Unser Server prüft die Angaben, verschickt die E-Mail und speichert weder Adresse noch Ergebnis. Für das Tageslimit bleibt bis zum nächsten Versandtag ein verkürzter Prüfwert der Adresse (Hash) im Versandskript bei Google. Eine Kopie der E-Mail liegt im Ordner «Gesendet» des Versandkontos bei Google, bis sie dort gelöscht wird.', 'Damit niemand das Formular missbraucht, prüft Cloudflare Turnstile, ob ein Mensch es benutzt. Der Dienst wird erst geladen, wenn du ins E-Mail-Formular klickst.']],
       ['Beteiligte Dienste', ['Cloudflare liefert die Website aus und sieht dabei technisch bedingt deine IP-Adresse. Google (Gmail) verschickt die E-Mail. Beide können Daten ausserhalb der Schweiz und der EU verarbeiten, auch in den USA.']],
       ['Deine Rechte', ['Du kannst Auskunft über Daten zu deiner Person und deren Löschung verlangen. Grundlage für den Versand ist deine Einwilligung, die du vor dem Absenden gibst.']],
     ] },
   en: { lead: 'In short: your answers stay in your browser. Result data is only transmitted if you send yourself the result by e-mail.',
     contact: 'Contact', parts: [
-      ['In your browser', ['Age, gender, country, answers and result are kept only in this tab’s session storage. They disappear when you close the tab or click “Delete result”.', 'Your browser permanently remembers only two things: your language and that you have taken the test before.', 'We set no cookies and there are no ads, no visitor statistics and no accounts.']],
+      ['In your browser', ['Age, gender, country, answers and result are kept only in this tab’s session storage. They disappear when you close the tab or click “Delete result”.', 'Your moral values are especially personal. They only appear on the result page and in the PDF you download yourself, never in an e-mail.', 'Your browser permanently remembers only two things: your language and that you have taken the test before.', 'We set no cookies and there are no ads, no visitor statistics and no accounts.']],
       ['If you send yourself the result by e-mail', ['We transmit your e-mail address, the language and your result values. Age, gender, country and individual answers are not included.', 'Our server checks the data, sends the e-mail and stores neither the address nor the result. For the daily limit, a shortened check value of the address (hash) stays in the sending script at Google until the next day on which mails are sent. A copy of the e-mail stays in the “Sent” folder of the sending account at Google until it is deleted there.', 'To prevent abuse of the form, Cloudflare Turnstile checks that a human is using it. The service is only loaded once you click into the e-mail form.']],
       ['Services involved', ['Cloudflare delivers the website and, for technical reasons, sees your IP address. Google (Gmail) sends the e-mail. Both may process data outside Switzerland and the EU, including in the USA.']],
       ['Your rights', ['You can ask for information about data relating to you and for its deletion. Sending is based on the consent you give before you submit the form.']],
