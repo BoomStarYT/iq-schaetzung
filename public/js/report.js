@@ -1,5 +1,6 @@
 // PDF and plain-text version of the result. The PDF is made in the browser.
-import { t, getLang } from './i18n.js';
+import { t, getLang, facetText, partName } from './i18n.js';
+import { MODULES } from './items/profiles.js';
 import { DOMAINS, LIMITS } from './norms.js';
 import { ORDER } from './battery.js';
 import { countryName } from './views/setup.js';
@@ -11,14 +12,16 @@ export function reportLines(S) {
   return {
     total: [t('mailText.total'), plainIq(r.total), plainBand(r.total)],
     domains: DOMAINS.filter((d) => r.domains[d]).map((d) => [t(`domains.${d}`), plainIq(r.domains[d]), plainBand(r.domains[d]), r.counted.includes(d)]),
-    mods: ['eq', 'sq', 'aq', 'cq'].filter((m) => S.mods[m]).map((m) => [m, S.mods[m]]).map(([m, v]) => [`${t(`modules.${m}.short`)}, ${t(`modules.${m}.name`)}`, `${v.total} / 100`, v.facets.map((f) => [t(`parts.${f.id}`), f.id === 'ideas' ? t('mod.ideas', { n: f.n }) : `${f.v} / 100`])]),
+    mods: MODULES.filter((m) => S.mods[m]).map((m) => { const v = S.mods[m]; return [partName(m), v.total === null ? '' : `${v.total} / 100`, v.facets.map((f) => [t(`parts.${f.id}`), facetText(f)]), m]; }),
   };
 }
+// Moral values are left out on purpose: they are sensitive and a mail passes through others.
+const mailMods = (mods) => { const some = mods.filter((x) => x[3] !== 'moral'); return [...(some.length ? ['', `${t('res.extra')}:`, ...some.flatMap(([a, b, fs]) => [`${a}: ${b}`, ...fs.map(([n, v]) => `- ${n}: ${v}`)])] : []), ...(some.length < mods.length ? ['', t('mailText.noMoral')] : [])]; };
 export function mailBody(S) {
   const x = reportLines(S), row = ([a, b, c]) => `${a}: ${b}${c ? ` (${/^\d/.test(c) ? `${t('mailText.range')}: ` : ''}${c})` : ''}`;
   return [t('mailText.hello'), '', row(x.total), ...x.domains.map((d) => row(d) + (d[3] ? '' : `, ${t('res.notCounted')}`)),
     '', `${t('res.each')}:`, ...ORDER.filter((k) => S.result.types[k]).map((k) => `${t(`types.${k}`)}: ${t('res.solved', { a: S.result.types[k].ok, b: S.result.types[k].n })}`),
-    ...(x.mods.length ? ['', `${t('res.extra')}:`, ...x.mods.flatMap(([a, b, fs]) => [`${a}: ${b}`, ...fs.map(([n, v]) => `- ${n}: ${v}`)])] : []), '', t('mailText.foot')].join('\n');
+    ...mailMods(x.mods), '', t('mailText.foot')].join('\n');
 }
 let lib;
 const load = () => (lib ??= new Promise((ok, no) => {

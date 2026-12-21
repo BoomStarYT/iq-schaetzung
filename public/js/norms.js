@@ -66,5 +66,15 @@ export const MIN_HALF = { short: 11, full: 9 }; // smallest 90% half width ever 
 // Typical values from tests/compare.mjs, shown on the start page.
 export const ACCURACY = { short: 12, full: 10, gain: 30 }; // +/- IQ points (90%), smaller measurement error of the full test in %
 
+// Longest sequence remembered, by age: Monaco et al. (2013), corrected table (2015), 362
+// healthy adults in Italy, digits spoken aloud. Below 20 we use the youngest group.
+export const SPAN = {
+  age: [30, 40, 50, 60, 70, 80, 120],
+  forward: { m: [6.47, 6.38, 6.12, 5.8, 5.7, 5.39, 4.92], sd: [0.94, 1.09, 1.15, 0.95, 0.92, 0.86, 0.81] },
+  backward: { m: [5.07, 5.16, 4.68, 4.66, 4.15, 3.92, 3.6], sd: [1.25, 1.04, 1.04, 1.24, 0.91, 0.98, 0.67] },
+  corsi: { m: [6.0, 5.94, 5.5, 5.56, 5.17, 5.02, 4.42], sd: [1.09, 1.06, 1.02, 1.02, 0.98, 0.75, 0.89] },
+};
+export const spanZ = (task, span, age) => { const i = SPAN.age.findIndex((a) => age <= a); return (span - SPAN[task].m[i]) / SPAN[task].sd[i]; };
+
 export const BRS = { mean: 3.37, sd: 0.95, n: 1128 };    // Chmitorz et al. 2018, representative German survey
 export const USES = { mean: 6.84, sd: 2.66, n: 80 };     // brick, 3 min; Hass, Rivera & Silvia 2018

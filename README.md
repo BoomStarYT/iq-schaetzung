@@ -1,6 +1,6 @@
 # IQ-Schätzung
 
-Website auf Deutsch und Englisch, die den IQ in vier Bereichen schätzt. Sie läuft gratis bei Cloudflare, ohne Datenbank und ohne Cookies von uns. Wer will, bekommt sein Ergebnis als PDF oder per E-Mail.
+Website auf Deutsch und Englisch, die den IQ in vier Bereichen schätzt. Dazu kommen sieben freiwillige Teile: Gedächtnis, Leseverständnis, EQ, SQ, AQ, CQ und moralische Werte. Sie läuft gratis bei Cloudflare, ohne Datenbank und ohne Cookies von uns. Wer will, bekommt sein Ergebnis als PDF oder per E-Mail.
 
 ## So ist die Website jetzt online
 

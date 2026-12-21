@@ -1,5 +1,6 @@
 import { h, btn, fit, link } from '../ui.js';
-import { t, getLang } from '../i18n.js';
+import { t, getLang, facetText, partName } from '../i18n.js';
+import { MODULES, MOD_MIN } from '../items/profiles.js';
 import { S, save, reset } from '../state.js';
 import { DOMAINS, TYPES, SEX, sexMean } from '../norms.js';
 import { showIq, showBand } from '../scoring.js';
@@ -10,7 +11,6 @@ import { saveFile } from '../save-file.js';
 import { mailForm } from '../mail.js';
 import { evaluate } from '../evaluate.js';
 
-const MOD_MIN = { eq: 5, sq: 5, aq: 1, cq: 7 };
 const meter = (label, v, right) => { const i = h('i'); i.style.width = `${v}%`; return h('div', { class: 'meter' }, h('div', {}, h('span', {}, label), h('span', {}, right ?? `${v}`)), h('div', { class: 'track' }, i)); };
 
 export function resultView(go) {
@@ -44,9 +44,13 @@ export function resultView(go) {
       h('div', { class: 'stack' }, h('div', { class: 'scroll' }, h('table', {}, h('thead', {}, h('tr', {}, t('res.sexCols').map((c, i) => h('th', { class: i ? 'n' : '' , scope: 'col' }, c)))),
         h('tbody', {}, Object.entries(SEX).map(([k, { d }]) => { const D = DOMAINS.find((x) => TYPES[x].includes(k)); return h('tr', {}, h('td', {}, t(`types.${k}`)), h('td', { class: 'n' }, pts(d, -0.5)), h('td', { class: 'n' }, pts(d, 0.5)), h('td', { class: 'n' }, r.domains[D] ? showIq(r.domains[D]) : '')); })))), h('p', { class: 'small mute' }, t('res.sexNote'), ' ', link(t('home.methodLink'), '#method')))),
     h('section', {}, h('div', { class: 'head' }, h('h2', {}, t('res.extra')), h('p', { class: 'lead' }, t('res.extraLead'))),
-      h('div', { class: 'mods' }, ['eq', 'sq', 'aq', 'cq'].map((m) => { const v = S.mods[m]; return h('div', { class: 'card' }, h('div', { class: 'row' }, h('span', { class: 'big' }, t(`modules.${m}.short`)), v && h('span', { class: 'big mute' }, `${v.total}`)), h('div', {}, h('h3', {}, t(`modules.${m}.name`)), h('p', { class: 'mute' }, t(`modules.${m}.text`))),
-        v && v.facets.map((f) => meter(t(`parts.${f.id}`), f.v)), v?.pct && h('p', { class: 'small' }, t('res.brs', { p: v.pct })), v && m === 'cq' && h('p', { class: 'small' }, t('res.uses', { n: v.facets[0].n })),
-        h('div', { class: 'row' }, btn(v ? t('res.redo') : t('res.startMod'), () => go(m)), h('span', { class: 'mute small' }, t('res.minutes', { m: MOD_MIN[m] })))); }))),
+      h('div', { class: 'mods' }, MODULES.map((m) => { const v = S.mods[m], short = t(`modules.${m}.short`); return h('div', { class: 'card' },
+        (short || (v && v.total !== null)) && h('div', { class: 'row' }, short && h('span', { class: 'big' }, short), v && v.total !== null && h('span', { class: `big${short ? ' mute' : ''}` }, `${v.total}`)),
+        h('div', {}, h('h3', {}, t(`modules.${m}.name`)), h('p', { class: 'mute' }, t(`modules.${m}.text`))),
+        v && v.facets.map((f) => meter(t(`parts.${f.id}`), f.v, m === 'mem' || m === 'read' ? facetText(f) : undefined)),
+        v && ['mem', 'read', 'moral'].includes(m) && h('p', { class: 'small' }, t(`res.${m}Note`), v.wpm ? ` ${t('res.wpm', { n: v.wpm })}` : ''),
+        v?.pct && h('p', { class: 'small' }, t('res.brs', { p: v.pct })), v && m === 'cq' && h('p', { class: 'small' }, t('res.uses', { n: v.facets[0].n })),
+        h('div', { class: 'row' }, btn(v ? t('res.redo') : t('res.startMod'), () => { S.queue = []; save(); go(m); }), h('span', { class: 'mute small' }, t('res.minutes', { m: MOD_MIN[m] })))); }))),
     h('section', { id: 'save' }, h('div', { class: 'head' }, h('h2', {}, t('res.save')), h('p', { class: 'lead' }, t('res.saveLead'))), saveBox()),
     h('section', {}, h('h2', {}, t('res.notes')), h('ul', { class: 'bullets' }, r.notes.map((n) => h('li', {}, t(`res.note.${n}`)))), h('div', { class: 'row' }, btn(t('res.again'), again), btn(t('res.del'), () => { reset(); save(); go('home'); }, 'quiet'))));
 }
@@ -63,7 +67,7 @@ function allValues(r, dom) {
     h('p', { class: 'legend after' }, ['r', 'w', 'o'].map((m) => h('span', {}, h('i', { class: `mk ${m}` }), t(`res.marks.${m}`)))),
     table(head(t('res.eachCols')), h('tbody', {}, ORDER.filter((x) => r.types[x]).map((x) => { const y = r.types[x]; return h('tr', {}, h('td', {}, t(`types.${x}`)), h('td', { class: 'n' }, h('span', { class: 'mks', role: 'img', 'aria-label': t('res.solved', { a: y.ok, b: y.n }) }, [...y.marks].map((m) => h('i', { class: `mk ${m}` })))), h('td', { class: 'n' }, `${y.ok} / ${y.n}`), h('td', { class: 'n' }, `${Math.round((100 * y.ok) / y.n)} %`), h('td', { class: 'n' }, t('res.secs', { n: Math.round(y.sec / y.n) }))); }))),
     h('h3', {}, t('res.prof')),
-    table(h('tbody', {}, ['eq', 'sq', 'aq', 'cq'].flatMap((m) => { const v = S.mods[m], name = `${t(`modules.${m}.short`)}, ${t(`modules.${m}.name`)}`; return [h('tr', { class: 'top' }, h('td', {}, name), h('td', { class: 'n' }, v ? `${v.total} / 100` : t('res.profNone'))), ...(v ? v.facets.map((f) => h('tr', { class: 'sub' }, h('td', {}, t(`parts.${f.id}`)), h('td', { class: 'n' }, f.id === 'ideas' ? `${f.v} / 100 (${t('mod.ideas', { n: f.n })})` : `${f.v} / 100`))) : [])]; }))));
+    table(h('tbody', {}, MODULES.flatMap((m) => { const v = S.mods[m]; return [h('tr', { class: 'top' }, h('td', {}, partName(m)), h('td', { class: 'n' }, !v ? t('res.profNone') : v.total === null ? '' : `${v.total} / 100`)), ...(v ? v.facets.map((f) => h('tr', { class: 'sub' }, h('td', {}, t(`parts.${f.id}`)), h('td', { class: 'n' }, facetText(f)))) : [])]; }))));
 }
 
 function saveBox() {

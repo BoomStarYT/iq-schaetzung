@@ -1,5 +1,6 @@
 import { h, link } from './ui.js';
 import { t, getLang, setLang, LANGS } from './i18n.js';
+import { MODULES } from './items/profiles.js';
 import { S, load, getPref, setPref } from './state.js';
 import { mark } from './item-view.js';
 import { home } from './views/home.js';
@@ -12,10 +13,10 @@ import { methodView, privacyView } from './views/pages.js';
 const go = (name) => { if (location.hash.slice(1) === name) render(); else location.hash = name; };
 const VIEWS = {
   home: () => home(go), setup: () => setup(go), ready: () => (S.person.age ? ready(go) : setup(go)), warmup: () => warmupView(go), test: () => testView(go), result: () => resultView(go),
-  ...Object.fromEntries(['eq', 'sq', 'aq', 'cq'].map((m) => [m, () => (S.result ? moduleView(m, go) : resultView(go))])),
+  ...Object.fromEntries(MODULES.map((m) => [m, () => (S.result ? moduleView(m, go) : resultView(go))])),
   method: methodView, privacy: privacyView,
 };
-const FOCUS = ['test', 'warmup', 'eq', 'sq', 'aq', 'cq'];
+const FOCUS = ['test', 'warmup', ...MODULES];
 
 function chrome(view) {
   const langs = h('div', { class: 'lang', role: 'group', 'aria-label': 'Sprache / Language' }, Object.keys(LANGS).map((l) => h('button', { type: 'button', 'aria-pressed': String(l === getLang()), lang: l, 'aria-label': { de: 'Deutsch', en: 'English' }[l] || l, onclick: () => { setLang(l); setPref(l); render(); } }, l.toUpperCase())));

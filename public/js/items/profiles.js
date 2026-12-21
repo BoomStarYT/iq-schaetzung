@@ -3,6 +3,7 @@
 // Brief Resilience Scale (Smith et al. 2008; German: Chmitorz et al. 2018, CC BY),
 // scenarios and word triads: own items. First option in "o" is the best answer.
 import { seeded, shuffle } from './draw.js';
+import { extra } from './extra.js';
 
 const T = (de, en) => ({ de, en });
 const mc = (id, stem, o, pts) => {
@@ -69,7 +70,12 @@ const triads = {
 export const triadExample = { de: { words: ['Haus', 'Auto', 'Kühlschrank'], answer: 'Tür' }, en: { words: ['arm', 'high', 'wheel'], answer: 'chair' } };
 const triadItems = triads.de.map((_, i) => ({ id: `T0${i + 1}`, kind: 'triad', words: { de: triads.de[i][0], en: triads.en[i][0] }, accept: { de: triads.de[i][1], en: triads.en[i][1] } }));
 
+// order on all pages, with the rough duration in minutes
+export const MODULES = ['mem', 'read', 'eq', 'sq', 'aq', 'cq', 'moral'];
+export const MOD_MIN = { mem: 8, read: 9, eq: 5, sq: 5, aq: 1, cq: 7, moral: 3 };
+
 export const modules = {
+  ...extra,
   eq: {
     parts: [
       { id: 'understand', items: emotion },

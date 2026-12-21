@@ -4,7 +4,9 @@ import { sections, warmup } from '../public/js/battery.js';
 import { modules } from '../public/js/items/profiles.js';
 import data from '../public/js/items/rotation-data.js';
 import { estimate, p3 } from '../public/js/scoring.js';
-import { ideaList, triadRight } from '../public/js/evaluate.js';
+import { ideaList, triadRight, moduleResult, wordsRight } from '../public/js/evaluate.js';
+import { TEXTS, WORDS } from '../public/js/items/extra.js';
+import { spanZ } from '../public/js/norms.js';
 import { population, stats } from './distribution.mjs';
 import de from '../public/js/i18n/de.js';
 import en from '../public/js/i18n/en.js';
@@ -45,6 +47,7 @@ test('older people get a higher age-normed value for the same answers', () => {
 });
 test('profile modules', () => {
   for (const m of Object.values(modules)) for (const p of m.parts) for (const it of p.items) if (it.kind === 'mc') assert.equal(it.points.filter((x) => x === 1).length, 1, it.id);
+  const ids = Object.values(modules).flatMap((m) => m.parts.map((p) => p.id)); assert.equal(new Set(ids).size, ids.length);
   assert.deepEqual(ideaList(['Haus bauen', 'haus  bauen!', 'x', 'Ziegelstein', 'Regal'], 'Ziegelstein'), ['Haus bauen', 'Regal']);
   assert.ok(triadRight(modules.cq.parts[1].items[0], 'de', ' BUCH '));
 });
@@ -55,4 +58,23 @@ test('both languages have the same text keys', () => {
 test('scores of a population follow the usual IQ curve (mean 100, SD 15)', () => {
   const [m, sd] = stats(population('short', ['fluid', 'spatial', 'verbal', 'crystal'], 25, 900).total);
   assert.ok(Math.abs(m - 100) < 2, `mean ${m}`); assert.ok(Math.abs(sd - 15) < 1.2, `sd ${sd}`);
+});
+
+test('reading: one best answer, distinct options, both languages', () => {
+  const qs = modules.read.items.filter((x) => x.kind === 'readq'); assert.equal(qs.length, 12);
+  for (const it of qs) { assert.equal(it.points.filter((x) => x === 1).length, 1, it.id); for (const l of ['de', 'en']) assert.equal(new Set(it.options.map((o) => o[l])).size, 4, it.id); }
+  const best = Object.fromEntries(qs.map((it) => [it.id, it.points.indexOf(1)])); assert.ok(new Set(Object.values(best)).size === 4, 'best answer sits in all four places');
+  const r = moduleResult('read', { ...best, X1: 40, X2: 45, X3: 50 }, 'de'); assert.equal(r.total, 100); assert.ok(r.wpm > 100 && r.wpm < 400, r.wpm);
+  assert.equal(moduleResult('read', { ...best, X1: 1, X2: 1, X3: 1 }, 'de').wpm, null);
+  assert.equal(TEXTS.length, 3);
+});
+test('memory: spans are compared by age, words forgive small slips', () => {
+  assert.ok(Math.abs(spanZ('forward', 6.47, 20)) < 1e-9); assert.ok(spanZ('corsi', 6, 85) > spanZ('corsi', 6, 25)); assert.ok(Number.isFinite(spanZ('backward', 4, 90)));
+  assert.equal(wordsRight(['LAMPE', 'bruecke', 'Loffel', 'Gitare', 'Haus', 'lampe', 'Fluß'], 'de'), 5); assert.equal(wordsRight(['lamb', 'bridge', 'volcanoe'], 'en'), 2);
+  const r = moduleResult('mem', { forward: 7, backward: 5, corsi: 6, recall: ['Lampe'] }, 'de', 25); assert.equal(r.facets.length, 4); assert.ok(r.total > 40 && r.total < 70, r.total);
+  for (const l of ['de', 'en']) assert.equal(new Set(WORDS[l]).size, 12);
+});
+test('moral values: no total, six areas, never in the mail', () => {
+  assert.equal(modules.moral.items.length, 24); assert.equal(new Set(modules.moral.items.map((x) => x.id)).size, 24);
+  const r = moduleResult('moral', Object.fromEntries(modules.moral.items.map((x) => [x.id, 5])), 'de'); assert.equal(r.total, null); assert.equal(r.facets.length, 6); assert.equal(r.facets.find((f) => f.id === 'fair').v, 50);
 });

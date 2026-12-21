@@ -24,7 +24,7 @@ const cut = (r) => ({ iq: r.iq, lo: r.lo, hi: r.hi, cap: r.capped || '' });
 export const payload = (S) => ({
   total: cut(S.result.total),
   domains: Object.fromEntries(DOMAINS.filter((d) => S.result.domains[d]).map((d) => [d, { ...cut(S.result.domains[d]), on: S.result.counted.includes(d) }])),
-  mods: Object.fromEntries(Object.entries(S.mods).map(([m, v]) => [m, v.total])),
+  mods: Object.fromEntries(Object.entries(S.mods).filter(([, v]) => v.total !== null).map(([m, v]) => [m, v.total])),
 });
 
 export function mailForm(S, plain) {

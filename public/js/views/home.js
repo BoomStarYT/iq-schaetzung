@@ -1,6 +1,7 @@
 import { h, btn, link } from '../ui.js';
 import { t, getLang } from '../i18n.js';
 import { S } from '../state.js';
+import { MODULES, MOD_MIN } from '../items/profiles.js';
 import { sections } from '../battery.js';
 import { DOMAINS, TYPES, ACCURACY } from '../norms.js';
 import { matrices, matrixWarmup } from '../items/matrices.js';
@@ -47,6 +48,6 @@ export function home(go) {
     h('div', { class: 'wrap' },
       h('section', {}, h('h2', {}, t('home.areas')), h('ul', { class: 'list' }, DOMAINS.map((d) => h('li', {}, h('div', { svg: ICON[d]() }), h('div', {}, h('h3', {}, t(`domains.${d}`)), h('p', { class: 'tag' }, TYPES[d].map((x) => t(`types.${x}`)).join(', '))), h('p', {}, t(`domainText.${d}`)))))),
       h('section', {}, h('h2', {}, t('home.lengths')), h('div', { class: 'two' }, ['short', 'full'].map((m) => h('div', { class: 'card' }, h('h3', {}, t(`home.${m}T`)), h('p', { class: 'mute' }, t(`home.${m}D`)), h('p', { class: 'big' }, t('home.minutes', { m: MINUTES[m] })), h('p', {}, t('home.items', { n: count(m) })), h('p', {}, t('home.sure', { n: ACCURACY[m] })), m === 'full' && h('p', { class: 'gain' }, t('home.gain', { p: ACCURACY.gain }))))), h('p', { class: 'small mute' }, t('home.lengthNote'))),
-      h('section', {}, h('div', { class: 'head' }, h('h2', {}, t('home.extra')), h('p', { class: 'lead' }, t('home.extraLead'))), h('div', { class: 'quad' }, ['eq', 'sq', 'aq', 'cq'].map((m) => h('div', {}, h('p', { class: 'big' }, t(`modules.${m}.short`)), h('h3', {}, t(`modules.${m}.name`)), h('p', { class: 'mute' }, t(`modules.${m}.text`)))))),
+      h('section', {}, h('div', { class: 'head' }, h('h2', {}, t('home.extra')), h('p', { class: 'lead' }, t('home.extraLead'))), h('ul', { class: 'list parts' }, MODULES.map((m) => h('li', {}, h('h3', {}, t(`modules.${m}.name`), t(`modules.${m}.short`) && h('span', { class: 'mute' }, ` ${t(`modules.${m}.short`)}`)), h('p', {}, t(`modules.${m}.text`)), h('p', { class: 'mute' }, t('res.minutes', { m: MOD_MIN[m] })))))),
       h('section', {}, h('h2', {}, t('home.limits')), h('ul', { class: 'bullets' }, t('home.limitList').map((x) => h('li', {}, x))), h('p', {}, link(t('home.methodLink'), '#method')))));
 }
