@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { sections, warmup } from '../public/js/battery.js';
-import { modules } from '../public/js/items/profiles.js';
+import { modules, MODULES, MOD_MIN, partsMin, range } from '../public/js/items/profiles.js';
 import data from '../public/js/items/rotation-data.js';
 import { estimate, p3 } from '../public/js/scoring.js';
 import { ideaList, triadRight, moduleResult, wordsRight } from '../public/js/evaluate.js';
@@ -77,4 +77,8 @@ test('memory: spans are compared by age, words forgive small slips', () => {
 test('moral values: no total, six areas, never in the mail', () => {
   assert.equal(modules.moral.items.length, 24); assert.equal(new Set(modules.moral.items.map((x) => x.id)).size, 24);
   const r = moduleResult('moral', Object.fromEntries(modules.moral.items.map((x) => [x.id, 5])), 'de'); assert.equal(r.total, null); assert.equal(r.facets.length, 6); assert.equal(r.facets.find((f) => f.id === 'fair').v, 50);
+});
+test('durations add up', () => {
+  assert.equal(partsMin(MODULES), Object.values(MOD_MIN).reduce((a, b) => a + b, 0)); assert.deepEqual(Object.keys(modules).sort(), [...MODULES].sort());
+  assert.equal(range('short'), '20–30'); assert.equal(range('full', ['mem', 'moral']), `${40 + MOD_MIN.mem + 3}–${60 + MOD_MIN.mem + 3}`);
 });

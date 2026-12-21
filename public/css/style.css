@@ -18,7 +18,7 @@ h1, h2, h3, p, ul, ol, dl, dd, figure, fieldset { margin: 0; padding: 0; border:
 h1, h2, h3, b, strong, th, legend { font-weight: 400; }
 h1, h2, h3 { color: var(--ink); text-wrap: balance; }
 h1 { font-size: clamp(40px, 6vw, 80px); line-height: 1; letter-spacing: -.028em; }
-h1.small { font-size: clamp(36px, 4.4vw, 56px); }
+h1.small { font-size: clamp(36px, 4.4vw, 56px); line-height: 1.08; }
 h2 { font-size: clamp(30px, 3.4vw, 44px); line-height: 1.05; letter-spacing: -.025em; }
 h3 { font-size: 20px; line-height: 28px; }
 a { color: var(--ink); text-underline-offset: 3px; text-decoration-color: var(--mute); }
@@ -104,7 +104,8 @@ footer p { margin-right: auto; }
 .bullets li { list-style: none; padding-left: 24px; position: relative; }
 .bullets li::before { content: ''; position: absolute; left: 0; top: 11px; width: 10px; height: 1px; background: var(--mute); }
 
-.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 36px; padding-top: 20px; border-top: 1px solid var(--line); max-width: 560px; }
+.facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 36px; padding-top: 20px; border-top: 1px solid var(--line); max-width: 640px; }
+@media (max-width: 560px) { .facts { grid-template-columns: 1fr 1fr; } .facts > :last-child { grid-column: 1 / -1; } }
 .facts dt { color: var(--ink); font-size: 18px; margin-bottom: 4px; }
 .facts dd { font-size: 14px; line-height: 21px; }
 .gain { color: var(--sunset-soft); }
@@ -276,3 +277,7 @@ dialog p { color: var(--ink); font-size: 18px; line-height: 26px; margin-bottom:
   .parts > li > :last-child { grid-column: 2; grid-row: 1; }
 }
 .field .pills + .row { margin-top: 8px; }
+
+/* total time of the chosen parts */
+.sum { display: grid; gap: 4px; padding: 16px 20px; border: 1px solid var(--edge); border-radius: 8px; font-size: 14px; line-height: 21px; }
+.sum b { color: var(--ink); font-size: 18px; font-weight: 400; line-height: 26px; }

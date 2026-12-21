@@ -72,7 +72,12 @@ const triadItems = triads.de.map((_, i) => ({ id: `T0${i + 1}`, kind: 'triad', w
 
 // order on all pages, with the rough duration in minutes
 export const MODULES = ['mem', 'read', 'eq', 'sq', 'aq', 'cq', 'moral'];
-export const MOD_MIN = { mem: 8, read: 9, eq: 5, sq: 5, aq: 1, cq: 7, moral: 3 };
+export const MOD_MIN = { mem: 10, read: 10, eq: 5, sq: 5, aq: 1, cq: 8, moral: 3 };
+
+// minutes of the IQ test alone, and of a whole session with the chosen parts
+export const TEST_MIN = { short: [20, 30], full: [40, 60] };
+export const partsMin = (list) => list.reduce((s, m) => s + MOD_MIN[m], 0);
+export const range = (mode, extra = []) => TEST_MIN[mode].map((x) => x + partsMin(extra)).join('–');
 
 export const modules = {
   ...extra,

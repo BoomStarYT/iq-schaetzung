@@ -1,14 +1,13 @@
 import { h, btn, link } from '../ui.js';
 import { t, getLang } from '../i18n.js';
 import { S } from '../state.js';
-import { MODULES, MOD_MIN } from '../items/profiles.js';
+import { MODULES, MOD_MIN, partsMin, range } from '../items/profiles.js';
 import { sections } from '../battery.js';
 import { DOMAINS, TYPES, ACCURACY } from '../norms.js';
 import { matrices, matrixWarmup } from '../items/matrices.js';
 import { drawCubes } from '../items/cubes.js';
 import { svg, shape, line } from '../items/draw.js';
 
-export const MINUTES = { short: '20–25', full: '45–60' };
 export const count = (mode) => sections(mode, getLang()).reduce((n, s) => n + s.items.length, 0);
 
 const word = (a, b) => svg(line(20, 50, 80, 50, 2) + shape('circle', { x: 20, y: 50, r: 13, fill: a }) + shape('circle', { x: 80, y: 50, r: 13, fill: b }));
@@ -43,11 +42,12 @@ export function home(go) {
     h('div', { class: 'wrap' }, h('div', { class: 'hero' },
       h('div', {}, h('h1', { tabindex: '-1' }, t('home.title')), h('p', { class: 'lead' }, t('home.lead', { n: count('full') })),
         h('div', { class: 'row' }, resume ? btn(t('home.resume'), () => go('test'), 'primary') : btn(t('home.start'), () => go('setup'), 'primary'), btn(t('home.warm'), () => go('warmup'))),
-        h('dl', { class: 'facts' }, ['short', 'full'].map((m) => h('div', {}, h('dt', {}, t(`home.${m}T`)), h('dd', {}, t('home.minutes', { m: MINUTES[m] })), h('dd', {}, t('home.sure', { n: ACCURACY[m] })), m === 'full' && h('dd', { class: 'gain' }, t('home.gain', { p: ACCURACY.gain })))))),
+        h('dl', { class: 'facts' }, ['short', 'full'].map((m) => h('div', {}, h('dt', {}, t(`home.${m}T`)), h('dd', {}, t('home.minutes', { m: range(m) })), h('dd', {}, t('home.sure', { n: ACCURACY[m] })), m === 'full' && h('dd', { class: 'gain' }, t('home.gain', { p: ACCURACY.gain })))),
+          h('div', {}, h('dt', {}, t('home.partsT')), h('dd', {}, t('home.partsMin', { m: partsMin(MODULES) })), h('dd', {}, t('home.partsD')), !resume && h('dd', {}, link(t('home.partsLink'), '#setup'))))),
       demo())),
     h('div', { class: 'wrap' },
       h('section', {}, h('h2', {}, t('home.areas')), h('ul', { class: 'list' }, DOMAINS.map((d) => h('li', {}, h('div', { svg: ICON[d]() }), h('div', {}, h('h3', {}, t(`domains.${d}`)), h('p', { class: 'tag' }, TYPES[d].map((x) => t(`types.${x}`)).join(', '))), h('p', {}, t(`domainText.${d}`)))))),
-      h('section', {}, h('h2', {}, t('home.lengths')), h('div', { class: 'two' }, ['short', 'full'].map((m) => h('div', { class: 'card' }, h('h3', {}, t(`home.${m}T`)), h('p', { class: 'mute' }, t(`home.${m}D`)), h('p', { class: 'big' }, t('home.minutes', { m: MINUTES[m] })), h('p', {}, t('home.items', { n: count(m) })), h('p', {}, t('home.sure', { n: ACCURACY[m] })), m === 'full' && h('p', { class: 'gain' }, t('home.gain', { p: ACCURACY.gain }))))), h('p', { class: 'small mute' }, t('home.lengthNote'))),
-      h('section', {}, h('div', { class: 'head' }, h('h2', {}, t('home.extra')), h('p', { class: 'lead' }, t('home.extraLead'))), h('ul', { class: 'list parts' }, MODULES.map((m) => h('li', {}, h('h3', {}, t(`modules.${m}.name`), t(`modules.${m}.short`) && h('span', { class: 'mute' }, ` ${t(`modules.${m}.short`)}`)), h('p', {}, t(`modules.${m}.text`)), h('p', { class: 'mute' }, t('res.minutes', { m: MOD_MIN[m] })))))),
+      h('section', {}, h('h2', {}, t('home.lengths')), h('div', { class: 'two' }, ['short', 'full'].map((m) => h('div', { class: 'card' }, h('h3', {}, t(`home.${m}T`)), h('p', { class: 'mute' }, t(`home.${m}D`)), h('p', { class: 'big' }, t('home.minutes', { m: range(m) })), h('p', {}, t('home.items', { n: count(m) })), h('p', {}, t('home.sure', { n: ACCURACY[m] })), m === 'full' && h('p', { class: 'gain' }, t('home.gain', { p: ACCURACY.gain }))))), h('p', { class: 'small mute' }, t('home.lengthNote', { m: partsMin(MODULES) }))),
+      h('section', {}, h('div', { class: 'head' }, h('h2', {}, t('home.extra')), h('p', { class: 'lead' }, t('home.extraLead', { m: partsMin(MODULES) }))), h('ul', { class: 'list parts' }, MODULES.map((m) => h('li', {}, h('h3', {}, t(`modules.${m}.name`), t(`modules.${m}.short`) && h('span', { class: 'mute' }, ` ${t(`modules.${m}.short`)}`)), h('p', {}, t(`modules.${m}.text`)), h('p', { class: 'mute' }, t('res.minutes', { m: MOD_MIN[m] })))))),
       h('section', {}, h('h2', {}, t('home.limits')), h('ul', { class: 'bullets' }, t('home.limitList').map((x) => h('li', {}, x))), h('p', {}, link(t('home.methodLink'), '#method')))));
 }

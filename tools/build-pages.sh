@@ -8,3 +8,8 @@ mkdir -p "$out"; cp -R "$(dirname "$0")/../public/." "$out"; rm -f "$out/_header
 csp="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'"
 awk -v csp="$csp" -v c="$contact" '{print} /<meta charset/ {print "<meta http-equiv=\"Content-Security-Policy\" content=\"" csp "\">"; print "<meta name=\"referrer\" content=\"no-referrer\">"; print "<meta name=\"iq-host\" content=\"" c "\">"}' "$out/index.html" > "$out/index.tmp"
 mv "$out/index.tmp" "$out/index.html"
+# Browsers keep files for ten minutes. New folder names per version keep old and new files apart.
+rev=$(cd "$out" && find js css -type f | sort | xargs cat | sha256sum | cut -c1-8)
+mv "$out/js" "$out/js-$rev"; mv "$out/css" "$out/css-$rev"
+sed -i.bak "s#\"js/app.js#\"js-$rev/app.js#; s#\"css/style.css#\"css-$rev/style.css#" "$out/index.html"; rm "$out/index.html.bak"
+echo "$rev"
