@@ -1,5 +1,5 @@
 import { h, btn, link } from '../ui.js';
-import { t, getLang } from '../i18n.js';
+import { t, getLang, percent } from '../i18n.js';
 import { S } from '../state.js';
 import { MODULES, MOD_MIN, partsMin, range } from '../items/profiles.js';
 import { sections } from '../battery.js';
@@ -7,8 +7,8 @@ import { DOMAINS, TYPES, ACCURACY } from '../norms.js';
 import { matrices, matrixWarmup } from '../items/matrices.js';
 import { drawCubes } from '../items/cubes.js';
 import { svg, shape, line } from '../items/draw.js';
-import { crowd } from '../charts.js';
-import { normCdf } from '../scoring.js';
+import { crowd, iqAt } from '../charts.js';
+import { rank } from '../scoring.js';
 
 export const count = (mode) => sections(mode, getLang()).reduce((n, s) => n + s.items.length, 0);
 
@@ -38,17 +38,28 @@ function demo() {
   return box;
 }
 
-// 100 dots for 100 people; the slider shows what an IQ value means
+// 1000 dots for 1000 people; the slider or a pull across the chart shows what an IQ value means
+const SLIDE = [55, 145];
+let slideAt = 110;   // kept when the language changes
+// the full stop of the dot font looks like a plus sign, so it is set in the text font
+const dotted = (el, s) => el.replaceChildren(...s.split('.').flatMap((x, i) => (i ? [h('span', { class: 'pt' }, '.'), x] : [x])));
 function reading() {
-  const text = h('p', { class: 'say', role: 'status' }), box = h('div', { class: 'chart' });
-  const input = h('input', { type: 'range', class: 'slide', id: 'iq-slide', min: '70', max: '135', value: '110', 'aria-label': t('home.slide'), oninput: () => draw() });
+  const num = h('b', {}), top = h('b', { class: 'top' }), text = h('p', {}), box = h('div', { class: 'chart pull' });
+  const input = h('input', { type: 'range', class: 'slide', id: 'iq-slide', min: `${SLIDE[0]}`, max: `${SLIDE[1]}`, value: `${slideAt}`, 'aria-label': t('home.slide'), oninput: () => draw() });
   const draw = () => {
-    const iq = Number(input.value), below = Math.round(100 * normCdf((iq - 100) / 15)), w = Math.round(box.clientWidth);
-    text.replaceChildren(h('b', {}, `IQ ${iq}`), ` ${t('home.slideText', { n: below })}`); if (w) box.innerHTML = crowd({ iq, below, label: `IQ ${iq}` })(w);
+    const iq = (slideAt = Number(input.value)), r = rank(iq), w = Math.round(box.clientWidth);
+    num.textContent = `IQ ${iq}`; dotted(top, t(r.up ? 'home.top' : 'home.bottom', { p: percent(r.side) }));
+    text.textContent = t(r.up ? 'home.slideUp' : 'home.slideDown', { p: percent(r.below), n: r.one });
+    input.setAttribute('aria-valuetext', `${num.textContent}, ${top.textContent}`);
+    if (w) box.innerHTML = crowd({ iq, label: `IQ ${iq}` })(w);
   };
+  const pull = (e) => { const b = box.getBoundingClientRect(); input.value = String(iqAt(e.clientX - b.left, b.width)); draw(); };
+  box.addEventListener('pointerdown', (e) => { if (e.button) return; box.setPointerCapture(e.pointerId); pull(e); });
+  box.addEventListener('pointermove', (e) => { if (box.hasPointerCapture(e.pointerId)) pull(e); });
   let last = 0; new ResizeObserver(() => { const w = Math.round(box.clientWidth); if (w && w !== last) { last = w; draw(); } }).observe(box);
   draw();
-  return h('section', {}, h('div', { class: 'reading' }, h('div', { class: 'stack' }, h('h2', {}, t('home.readT')), h('p', { class: 'lead' }, t('home.readD')), text, input), box));
+  return h('section', {}, h('div', { class: 'reading' }, h('div', { class: 'stack' }, h('h2', {}, t('home.readT')), h('p', { class: 'lead' }, t('home.readD')), h('div', { class: 'say' }, h('p', { class: 'two-up' }, num, top), text), h('div', { class: 'slidebox' }, input, h('p', { class: 'small mute ends', 'aria-hidden': 'true' }, h('span', {}, SLIDE[0]), h('span', {}, SLIDE[1])))),
+    h('div', { class: 'stack' }, box, h('p', { class: 'small mute' }, t('home.readNote')))));
 }
 export function home(go) {
   const resume = S.run && !S.result;

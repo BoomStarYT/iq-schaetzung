@@ -60,7 +60,10 @@ export const RAW_SD = {
 // Uncertainty that more questions cannot remove (difficulties are not calibrated on a
 // sample, age curves are approximations). Judgement: 5 IQ points (1 SD).
 export const NORM_SD = 5;
-export const LIMITS = [70, 135];
+// Range that is shown as a number. Beyond it the estimate of artificial people falls 3 or more
+// points short of their true value (tests/ceiling.mjs), so only the limit is shown.
+// nonverbal = total made of the two picture areas only, domain = a single area.
+export const LOWEST = 70, HIGHEST = { full: { all: 145, nonverbal: 140, domain: 135 }, short: { all: 140, nonverbal: 135, domain: 135 } };
 // Weight of a task that was solved after an explanation. Our own rule: half. A wrong answer
 // keeps its full weight, otherwise asking would be a way to soften mistakes.
 export const HELP = 0.5;
