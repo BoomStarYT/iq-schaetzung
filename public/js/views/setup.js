@@ -20,6 +20,8 @@ export function setup(go) {
   const country = h('select', { class: 'input', id: 'country', 'aria-describedby': 'country-hint', onchange: () => { p.country = country.value; save(); } }, h('option', { value: '' }, t('setup.countryNone')), names.map(([c, n]) => h('option', { value: c, selected: p.country === c }, n)));
   const native = radios('native', yn, p.native, (v) => { p.native = v; });
   native.append(h('p', { class: 'small mute' }, t('setup.nativeHint')));
+  const again = radios('again', yn, p.again, (v) => { p.again = v; });
+  again.append(h('p', { class: 'small mute' }, t('setup.againHint')));
   // optional parts that follow the IQ test in the same go
   const chosen = new Set(S.queue), sum = h('p', { class: 'sum', role: 'status' });
   const boxes = MODULES.map((m) => h('input', { type: 'checkbox', id: `part-${m}`, checked: chosen.has(m), onchange: (e) => { if (e.target.checked) chosen.add(m); else chosen.delete(m); keep(); } }));
@@ -35,7 +37,7 @@ export function setup(go) {
     if (!(a >= AGE_MIN && a <= AGE_MAX)) { errs.age.textContent = t('setup.ageErr', { a: AGE_MIN, b: AGE_MAX }); bad.push(age); }
     for (const k of ['sex', 'native', 'again']) if (!p[k]) { errs[k].textContent = t('setup.need'); bad.push(document.querySelector(`input[name="${k}"]`)); }
     if (bad.length) { bad[0].focus(); return; }
-    p.testLang = getLang(); S.run = null; S.result = null; S.mods = {}; save(); go('ready');
+    p.testLang = getLang(); S.run = null; S.form = null; S.result = null; S.mods = {}; S.sets = {}; save(); go('ready');
   };
   return h('div', { class: 'wrap narrow' }, h('section', {}, h('div', { class: 'head' }, h('h1', { class: 'small', tabindex: '-1' }, t('setup.title')), h('p', { class: 'lead' }, t('setup.lead'))),
     window.innerWidth < 820 && h('p', { class: 'small mute' }, t('setup.small')),
@@ -47,7 +49,7 @@ export function setup(go) {
       radios('sex', ['f', 'm', 'd', 'n'].map((v) => [v, t(`setup.sexO.${v}`)]), p.sex, (v) => { p.sex = v; }),
       h('div', { class: 'field' }, h('label', { for: 'country' }, t('setup.country')), country, h('p', { class: 'small mute', id: 'country-hint' }, t('setup.countryHint'))),
       native,
-      radios('again', yn, p.again, (v) => { p.again = v; }),
+      again,
       h('div', {}, h('button', { class: 'btn primary', type: 'submit' }, t('setup.go'))))));
 }
 

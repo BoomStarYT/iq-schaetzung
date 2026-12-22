@@ -1,0 +1,4 @@
+jspdf.umd.min.js is the unchanged build of jsPDF 4.2.1 (MIT licence, see jspdf-LICENSE.txt).
+It contains smaller components by other authors, among them pako (MIT and Zlib), omggif (MIT),
+a JPEG encoder (Copyright 2008 Adobe Systems Incorporated, BSD) and several jsPDF plug-ins (MIT).
+Their copyright and licence notices are kept in full inside the file itself.

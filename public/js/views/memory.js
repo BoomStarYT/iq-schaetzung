@@ -2,7 +2,6 @@
 // clean(fn) registers what has to stop when the person leaves the page.
 import { h, btn } from '../ui.js';
 import { t } from '../i18n.js';
-import { WORDS } from '../items/extra.js';
 
 const rnd = (n) => Math.floor(Math.random() * n);
 const digits = (n) => { const a = []; while (a.length < n) { const d = rnd(10); if (d !== a.at(-1) && d !== a.at(-2)) a.push(d); } return a; };
@@ -10,7 +9,7 @@ const blocks = (n) => { const a = [...Array(9).keys()]; for (let i = 8; i > 0; i
 // irregular board of nine squares, positions in percent
 const BOARD = [[10, 8], [46, 2], [80, 14], [28, 32], [62, 36], [4, 58], [42, 62], [84, 60], [20, 82]];
 
-export function memoryTask(it, lang, box, done, clean) {
+export function memoryTask(it, words, box, done, clean) {
   let timers = [];
   const later = (fn, ms) => timers.push(setTimeout(fn, ms));
   clean(() => { timers.forEach(clearTimeout); timers = []; });
@@ -19,8 +18,8 @@ export function memoryTask(it, lang, box, done, clean) {
   if (it.kind === 'wordshow') {
     intro('words', () => {
       const big = h('p', { class: 'flash', 'aria-live': 'assertive' }); box.replaceChildren(big);
-      WORDS[lang].forEach((w, i) => { later(() => { big.textContent = w; }, 600 + i * 2000); later(() => { big.textContent = ''; }, 600 + i * 2000 + 1700); });
-      later(() => done(1), 600 + WORDS[lang].length * 2000);
+      words.forEach((w, i) => { later(() => { big.textContent = w; }, 600 + i * 2000); later(() => { big.textContent = ''; }, 600 + i * 2000 + 1700); });
+      later(() => done(1), 600 + words.length * 2000);
     });
     return;
   }

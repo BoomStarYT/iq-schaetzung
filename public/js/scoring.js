@@ -3,7 +3,7 @@
 //   t_domain = lambda * g + sqrt(1 - lambda^2) * e,   g, e ~ N(0, 1)
 // t is measured relative to the person's own age group, so the age curve is added
 // before an item is evaluated. The posterior is computed exactly on a grid.
-import { DOMAINS, TYPES, LAMBDA, ageMean, NORM_SD, LIMITS, MIN_HALF, RAW_SD } from './norms.js';
+import { DOMAINS, TYPES, LAMBDA, ageMean, NORM_SD, LIMITS, MIN_HALF, RAW_SD, HELP } from './norms.js';
 
 const GRID = Array.from({ length: 81 }, (_, i) => -4 + i * 0.1);
 const pdf = (x) => Math.exp(-0.5 * x * x);
@@ -11,7 +11,8 @@ export const p3 = (t, it) => it.c + (1 - it.c) / (1 + Math.exp(-1.7 * it.a * (t 
 export const domainOf = (type) => DOMAINS.find((d) => TYPES[d].includes(type));
 
 function likelihood(answers, shift) {
-  const ll = GRID.map((t) => answers.reduce((s, r) => { const p = p3(t + shift, r); return s + Math.log(r.ok ? p : 1 - p); }, 0));
+  // solved after an explanation counts half; not solved counts in full, so asking never pays off by itself
+  const ll = GRID.map((t) => answers.reduce((s, r) => { const p = p3(t + shift, r); return s + (r.ok && r.help ? HELP : 1) * Math.log(r.ok ? p : 1 - p); }, 0));
   const m = Math.max(...ll);
   return ll.map((v) => Math.exp(v - m));
 }
@@ -88,4 +89,3 @@ export function checks(answers) {
 // ---- profile modules -------------------------------------------------------
 const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
 export const pomp = (items, res) => 100 * mean(items.map((it) => { const v = res[it.id]; return (it.sign > 0 ? v - 1 : 5 - v) / 4; }));
-export function likertMean(items, res) { return mean(items.map((it) => (it.sign > 0 ? res[it.id] : 6 - res[it.id]))); }

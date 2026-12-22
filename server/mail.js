@@ -2,13 +2,13 @@
 // Checks the request and writes the mail. The visitor can only influence numbers inside
 // fixed limits, the language and the recipient. No free text ever reaches the mail.
 const EMAIL = /^[^\s@,;:<>()[\]\\"'\u0000-\u001f\u007f-\uffff]{1,64}@[a-z0-9](?:[a-z0-9.-]{0,250}[a-z0-9])?\.[a-z]{2,24}$/i;
-const DOMAINS = ['fluid', 'spatial', 'verbal', 'crystal'], MODS = ['mem', 'read', 'eq', 'sq', 'aq', 'cq'], CAPS = ['', 'high', 'low'];
+const DOMAINS = ['fluid', 'spatial', 'verbal', 'crystal'], MODS = ['mem', 'read', 'eq', 'sq', 'cope', 'crea'], CAPS = ['', 'high', 'low'];
 const TEXT = {
   de: { subject: 'Dein Ergebnis der IQ-Schätzung', title: 'Dein Ergebnis', iq: 'Geschätzter IQ', band: '90-%-Bereich', areas: 'Bereiche', extra: 'Zusatzteile (0 bis 100)', off: 'zählt nicht zum Gesamtwert', high: '135 oder höher', low: '70 oder tiefer',
-    fluid: 'Fluide Intelligenz', spatial: 'Visuell-räumliches Denken', verbal: 'Verbales Denken', crystal: 'Kristalline Intelligenz', mem: 'Gedächtnis', read: 'Leseverständnis', eq: 'EQ, Emotionale Kompetenz', sq: 'SQ, Soziale Kompetenz', aq: 'AQ, Widerstandskraft', cq: 'CQ, Kreativität',
+    fluid: 'Fluide Intelligenz', spatial: 'Visuell-räumliches Denken', verbal: 'Verbales Denken', crystal: 'Kristalline Intelligenz', mem: 'Gedächtnis', read: 'Leseverständnis', eq: 'EQ, Emotionale Kompetenz', sq: 'SQ, Soziale Kompetenz', cope: 'Widerstandskraft', crea: 'Kreativität',
     note: 'Das ist eine Schätzung ohne Aufsicht, kein offizieller IQ-Test und keine Diagnose. 100 ist der Durchschnitt deiner Altersgruppe.', why: 'Du bekommst diese E-Mail, weil deine Adresse auf der Ergebnisseite eingegeben wurde. Warst du das nicht, kannst du sie löschen. Es folgen keine weiteren Nachrichten.' },
   en: { subject: 'Your IQ estimate result', title: 'Your result', iq: 'Estimated IQ', band: '90% range', areas: 'Areas', extra: 'Extra parts (0 to 100)', off: 'does not count towards the total', high: '135 or higher', low: '70 or lower',
-    fluid: 'Fluid intelligence', spatial: 'Visual-spatial thinking', verbal: 'Verbal reasoning', crystal: 'Crystallized intelligence', mem: 'Memory', read: 'Reading comprehension', eq: 'EQ, emotional competence', sq: 'SQ, social competence', aq: 'AQ, resilience', cq: 'CQ, creativity',
+    fluid: 'Fluid intelligence', spatial: 'Visual-spatial thinking', verbal: 'Verbal reasoning', crystal: 'Crystallized intelligence', mem: 'Memory', read: 'Reading comprehension', eq: 'EQ, emotional competence', sq: 'SQ, social competence', cope: 'Resilience', crea: 'Creativity',
     note: 'This is an unsupervised estimate, not an official IQ test and not a diagnosis. 100 is the average for your age group.', why: 'You receive this e-mail because your address was entered on the result page. If that was not you, you can delete it. No further messages will follow.' },
 };
 const int = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;

@@ -42,4 +42,4 @@ export function itemView(it, onchange, onsubmit) {
     reveal() { buttons.forEach((b, i) => { b.disabled = true; b.classList.add(i === it.key ? 'good' : 'bad'); }); if (input) input.disabled = true; },
   };
 }
-export const mark = svg('<g fill="currentColor"><rect x="8" y="8" width="22" height="22"/><rect x="39" y="8" width="22" height="22"/><rect x="70" y="8" width="22" height="22"/><rect x="8" y="39" width="22" height="22"/><rect x="39" y="39" width="22" height="22"/><rect x="70" y="39" width="22" height="22"/><rect x="8" y="70" width="22" height="22"/><rect x="39" y="70" width="22" height="22"/></g><rect x="70" y="70" width="22" height="22" fill="#ff7a17"/>');
+export const mark = svg('<g fill="currentColor">' + [16, 50, 84].flatMap((y) => [16, 50, 84].map((x) => (x + y === 168 ? '' : `<circle cx="${x}" cy="${y}" r="12"/>`))).join('') + '</g><circle cx="84" cy="84" r="12" fill="#ffd400"/>');

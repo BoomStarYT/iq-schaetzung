@@ -1,6 +1,6 @@
 // Paper folding (principle of Ekstrom et al., 1976, own items). The sheet is a
 // 4x4 grid; folds are reflections, holes are found by unfolding every layer.
-import { svg, seeded, shuffle } from './draw.js';
+import { svg, seeded, shuffle, TAG } from './draw.js';
 
 // fold = { n: [a, b], c }: points with a*x + b*y > c are folded over the line
 const F = {
@@ -105,15 +105,33 @@ const DEF = [
   { id: 'PW1', b: 0, f: [F.left()], p: [[2.5, 0.5]] },
   { id: 'PW2', b: 0, f: [F.right(), F.bottom()], p: [[1.5, 0.5]] },
 ];
-const all = DEF.map((d, i) => {
-  if (!cleanPunch(d.f, d.p)) console.warn('punch on a hidden edge', d.id);
-  const steps = simulate(d.f), key = holes(d.f, d.p, steps.at(-1).layers), rnd = seeded(31 * (i + 7));
+// Extra versions: the same folds seen from another side of the sheet and, where possible,
+// another hole. The number of folds and holes stays the same, and so should the difficulty.
+const VIEWS = [null, [[0, -1], [1, 0]], [[-1, 0], [0, -1]], [[0, 1], [1, 0]]];       // quarter turn, half turn, mirrored
+const spin = (R, p) => [R[0][0] * (p[0] - 2) + R[0][1] * (p[1] - 2) + 2, R[1][0] * (p[0] - 2) + R[1][1] * (p[1] - 2) + 2];
+const spinFold = (R, fo) => { const n = [R[0][0] * fo.n[0] + R[0][1] * fo.n[1], R[1][0] * fo.n[0] + R[1][1] * fo.n[1]]; return { n, c: fo.c - 2 * (fo.n[0] + fo.n[1]) + 2 * (n[0] + n[1]) }; };
+const CENTRES = [0.5, 1.5, 2.5, 3.5].flatMap((x) => [0.5, 1.5, 2.5, 3.5].map((y) => [x, y]));
+const used = new Set();
+const sign = (f, p) => `${f.map((x) => `${x.n}:${x.c}`).join('|')}#${p}`;
+function version(d, v) {
+  if (!v) { used.add(sign(d.f, d.p)); return d; }
+  const f = d.f.map((x) => spinFold(VIEWS[v], x)), n = holes(d.f, d.p).length, first = d.p.map((p) => spin(VIEWS[v], p));
+  const other = shuffle(CENTRES, seeded(97 * v + d.id.charCodeAt(2) * 7 + d.id.charCodeAt(1))).map((p) => [p]);
+  const p = [...other, first].find((q) => cleanPunch(f, q) && holes(f, q).length === n && !used.has(sign(f, q)));
+  used.add(sign(f, p));
+  return { ...d, f, p };
+}
+const hint = (n) => ({ de: `Das Papier liegt an der gelochten Stelle in ${n} Lagen, es entstehen also ${n} Löcher. Klapp die Faltungen in umgekehrter Reihenfolge auf.`, en: `At the punched spot the paper has ${n} layers, so there will be ${n} holes. Unfold in reverse order.` });
+const all = DEF.flatMap((d0, i) => (d0.id.startsWith('PW') ? [0] : [0, 1, 2, 3]).map((v) => {
+  const d = version(d0, v);
+  if (!cleanPunch(d.f, d.p)) console.warn('punch on a hidden edge', d.id, v);
+  const steps = simulate(d.f), key = holes(d.f, d.p, steps.at(-1).layers), rnd = seeded(31 * (i + 7) + 1000 * v);
   const opts = [key, ...distractors(d.f, d.p, key, rnd)], order = shuffle([0, 1, 2, 3, 4], rnd);
   return {
-    id: d.id, type: 'folding', a: 1.2, b: d.b, c: 1 / 5, holes: key,
+    id: d.id + TAG[v], slot: d.id, v, hint: hint(key.length), type: 'folding', a: 1.2, b: d.b, c: 1 / 5, holes: key,
     steps: [...steps.map((s) => drawStep(s)), drawStep({ ...steps.at(-1), moved: [] }, d.p)],
     options: order.map((k) => drawSheet(opts[k])), key: order.indexOf(0), optSets: order.map((k) => opts[k].join(' ')),
   };
-});
+}));
 export const folding = all.filter((i) => !i.id.startsWith('PW'));
 export const foldingWarmup = all.filter((i) => i.id.startsWith('PW'));

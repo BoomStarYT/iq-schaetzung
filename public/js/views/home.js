@@ -7,6 +7,8 @@ import { DOMAINS, TYPES, ACCURACY } from '../norms.js';
 import { matrices, matrixWarmup } from '../items/matrices.js';
 import { drawCubes } from '../items/cubes.js';
 import { svg, shape, line } from '../items/draw.js';
+import { crowd } from '../charts.js';
+import { normCdf } from '../scoring.js';
 
 export const count = (mode) => sections(mode, getLang()).reduce((n, s) => n + s.items.length, 0);
 
@@ -36,6 +38,18 @@ function demo() {
   return box;
 }
 
+// 100 dots for 100 people; the slider shows what an IQ value means
+function reading() {
+  const text = h('p', { class: 'say', role: 'status' }), box = h('div', { class: 'chart' });
+  const input = h('input', { type: 'range', class: 'slide', id: 'iq-slide', min: '70', max: '135', value: '110', 'aria-label': t('home.slide'), oninput: () => draw() });
+  const draw = () => {
+    const iq = Number(input.value), below = Math.round(100 * normCdf((iq - 100) / 15)), w = Math.round(box.clientWidth);
+    text.replaceChildren(h('b', {}, `IQ ${iq}`), ` ${t('home.slideText', { n: below })}`); if (w) box.innerHTML = crowd({ iq, below, label: `IQ ${iq}` })(w);
+  };
+  let last = 0; new ResizeObserver(() => { const w = Math.round(box.clientWidth); if (w && w !== last) { last = w; draw(); } }).observe(box);
+  draw();
+  return h('section', {}, h('div', { class: 'reading' }, h('div', { class: 'stack' }, h('h2', {}, t('home.readT')), h('p', { class: 'lead' }, t('home.readD')), text, input), box));
+}
 export function home(go) {
   const resume = S.run && !S.result;
   return h('div', {},
@@ -45,7 +59,7 @@ export function home(go) {
         h('dl', { class: 'facts' }, ['short', 'full'].map((m) => h('div', {}, h('dt', {}, t(`home.${m}T`)), h('dd', {}, t('home.minutes', { m: range(m) })), h('dd', {}, t('home.sure', { n: ACCURACY[m] })), m === 'full' && h('dd', { class: 'gain' }, t('home.gain', { p: ACCURACY.gain })))),
           h('div', {}, h('dt', {}, t('home.partsT')), h('dd', {}, t('home.partsMin', { m: partsMin(MODULES) })), h('dd', {}, t('home.partsD')), !resume && h('dd', {}, link(t('home.partsLink'), '#setup'))))),
       demo())),
-    h('div', { class: 'wrap' },
+    h('div', { class: 'wrap' }, reading(),
       h('section', {}, h('h2', {}, t('home.areas')), h('ul', { class: 'list' }, DOMAINS.map((d) => h('li', {}, h('div', { svg: ICON[d]() }), h('div', {}, h('h3', {}, t(`domains.${d}`)), h('p', { class: 'tag' }, TYPES[d].map((x) => t(`types.${x}`)).join(', '))), h('p', {}, t(`domainText.${d}`)))))),
       h('section', {}, h('h2', {}, t('home.lengths')), h('div', { class: 'two' }, ['short', 'full'].map((m) => h('div', { class: 'card' }, h('h3', {}, t(`home.${m}T`)), h('p', { class: 'mute' }, t(`home.${m}D`)), h('p', { class: 'big' }, t('home.minutes', { m: range(m) })), h('p', {}, t('home.items', { n: count(m) })), h('p', {}, t('home.sure', { n: ACCURACY[m] })), m === 'full' && h('p', { class: 'gain' }, t('home.gain', { p: ACCURACY.gain }))))), h('p', { class: 'small mute' }, t('home.lengthNote', { m: partsMin(MODULES) }))),
       h('section', {}, h('div', { class: 'head' }, h('h2', {}, t('home.extra')), h('p', { class: 'lead' }, t('home.extraLead', { m: partsMin(MODULES) }))), h('ul', { class: 'list parts' }, MODULES.map((m) => h('li', {}, h('h3', {}, t(`modules.${m}.name`), t(`modules.${m}.short`) && h('span', { class: 'mute' }, ` ${t(`modules.${m}.short`)}`)), h('p', {}, t(`modules.${m}.text`)), h('p', { class: 'mute' }, t('res.minutes', { m: MOD_MIN[m] })))))),

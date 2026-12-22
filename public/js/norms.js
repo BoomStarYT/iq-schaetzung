@@ -61,6 +61,9 @@ export const RAW_SD = {
 // sample, age curves are approximations). Judgement: 5 IQ points (1 SD).
 export const NORM_SD = 5;
 export const LIMITS = [70, 135];
+// Weight of a task that was solved after an explanation. Our own rule: half. A wrong answer
+// keeps its full weight, otherwise asking would be a way to soften mistakes.
+export const HELP = 0.5;
 export const MIN_HALF = { short: 11, full: 9 }; // smallest 90% half width ever shown
 
 // Typical values from tests/compare.mjs, shown on the start page.
@@ -76,5 +79,4 @@ export const SPAN = {
 };
 export const spanZ = (task, span, age) => { const i = SPAN.age.findIndex((a) => age <= a); return (span - SPAN[task].m[i]) / SPAN[task].sd[i]; };
 
-export const BRS = { mean: 3.37, sd: 0.95, n: 1128 };    // Chmitorz et al. 2018, representative German survey
 export const USES = { mean: 6.84, sd: 2.66, n: 80 };     // brick, 3 min; Hass, Rivera & Silvia 2018

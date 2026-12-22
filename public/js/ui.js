@@ -17,6 +17,10 @@ export const btn = (label, onclick, cls = '', more = {}) => h('button', { type: 
 export const link = (label, href, cls) => h('a', { href, class: cls, ...(href.startsWith('http') ? { rel: 'noopener noreferrer', target: '_blank' } : {}) }, label);
 export const say = (text) => { document.getElementById('live').textContent = text; };
 export function progress(share, cls = '') { const i = h('i'); i.style.width = `${100 * share}%`; return h('div', { class: `progress ${cls}` }, i); }
+// one dot per task: done, current, still to come
+export function dots(done, total) {
+  return h('div', { class: 'dots', role: 'img', 'aria-label': `${Math.min(done + 1, total)} / ${total}` }, Array.from({ length: total }, (_, i) => h('i', { class: i < done ? 'd' : i === done ? 'n' : '' })));
+}
 // redraws a chart in real pixels whenever its box changes size
 export function fit(draw, cls = 'chart') {
   const box = h('div', { class: cls });

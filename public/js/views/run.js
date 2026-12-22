@@ -1,7 +1,7 @@
-import { h, btn, progress, ask, say } from '../ui.js';
+import { h, btn, progress, dots, ask, say } from '../ui.js';
 import { t, getLang } from '../i18n.js';
-import { S, save, reset, markDone, nextPart } from '../state.js';
-import { sections, warmup, secondsFor, SECONDS } from '../battery.js';
+import { S, save, reset, markDone, nextPart, seenTasks, markSeen } from '../state.js';
+import { sections, warmup, secondsFor, SECONDS, makeForm, seenKey } from '../battery.js';
 import { itemView } from '../item-view.js';
 import { evaluate } from '../evaluate.js';
 
@@ -56,8 +56,9 @@ export function warmupView(go) {
 export function testView(go) {
   if (S.result) { go('result'); return h('div'); }
   if (!S.person.age || !S.person.native) { go('setup'); return h('div'); }
-  const lang = S.person.testLang || getLang(), secs = sections(S.mode, lang), root = h('div');
-  if (!S.run) S.run = { s: 0, i: 0, open: false, left: null, answers: [] };
+  const lang = S.person.testLang || getLang(), root = h('div');
+  if (!S.run) { S.form = makeForm(S.mode, lang, seenTasks()); S.run = { s: 0, i: 0, open: false, left: null, help: false, answers: [] }; }
+  const secs = sections(S.mode, lang, S.form);
   const R = S.run;
   let kept = null;
   // the clock stops while the question is open, and the task is hidden so that nobody gains time
@@ -76,6 +77,7 @@ export function testView(go) {
       root.replaceChildren(introScreen({ over: t('run.step', { a: R.s + 1, b: secs.length }), type, info: `${t('run.count', { n: items.length })}, ${t('run.perItem', { s: Math.max(SECONDS[type], ...items.map(secondsFor)) })}. ${t('run.pause')}`, begin: () => { R.open = true; R.left = null; save(); draw(); }, extra: btn(t('run.quit'), quit, 'quiet') }));
     } else {
       const it = items[R.i], total = secondsFor(it); let left = R.left ?? total, done = false;
+      markSeen(seenKey(it, lang));
       const time = h('span', { class: 'time' }), clock = progress(left / total, 'clock');
       const next = btn(t('run.next'), () => finish(), 'primary', { disabled: true });
       const v = itemView(it, (x) => { next.disabled = x === null; }, () => finish());
@@ -83,17 +85,22 @@ export function testView(go) {
         if (done || (!how && v.value === null)) return;
         done = true;
         const answered = v.value !== null && how !== 'skipped';   // a chosen answer counts even if time ran out
-        R.answers.push({ id: it.id, type, a: it.a, b: it.b, c: it.c, ok: answered && v.isRight(), sec: total - left, ...(!answered && how ? { [how]: true } : {}) });
-        R.i++; R.left = null; if (R.i >= items.length) { R.s++; R.i = 0; R.open = false; }
+        R.answers.push({ id: it.id, type, a: it.a, b: it.b, c: it.c, ok: answered && v.isRight(), sec: total - left, ...(R.help ? { help: true } : {}), ...(!answered && how ? { [how]: true } : {}) });
+        R.i++; R.left = null; R.help = false; if (R.i >= items.length) { R.s++; R.i = 0; R.open = false; }
         save(); draw();
       };
       const show = () => { time.textContent = `${left}`; time.classList.toggle('low', left <= 10); clock.firstChild.style.width = `${(100 * left) / total}%`; if (left === 10) say(t('run.left', { s: 10 })); };
       show();
       const end = Date.now() + left * 1000;
       const timer = setInterval(() => { left = Math.max(0, Math.ceil((end - Date.now()) / 1000)); R.left = left; save(); show(); if (left <= 0) finish('timeout'); }, 250);
+      // explanation on request: the clock keeps running, and a solved task then counts half
+      const text = typeof it.hint === 'string' ? it.hint : it.hint[lang], note = h('div', { class: 'explain', role: 'status', hidden: true });
+      const explain = btn(t('run.explain'), () => open(), '', { 'aria-describedby': 'explain-cost' }), cost = h('span', { class: 'small mute', id: 'explain-cost' }, t('run.explainCost'));
+      const open = () => { R.help = true; save(); note.hidden = false; note.replaceChildren(h('p', {}, it.type === 'vocabulary' ? `${t('run.example')} ${text}` : text), h('p', { class: 'small mute' }, t('run.explained'))); explain.remove(); cost.remove(); };
+      v.el.append(note); if (R.help) open();
       const before = secs.slice(0, R.s).reduce((n, x) => n + x.items.length, 0), all = secs.reduce((n, x) => n + x.items.length, 0);
-      root.replaceChildren(h('div', { class: 'bar' }, h('div', { class: 'wrap' }, h('span', {}, t(`types.${type}`)), h('span', { class: 'mute' }, t('run.of', { a: R.i + 1, b: items.length })), h('span', { class: 'sr' }, t('run.left', { s: total })), time), progress((before + R.i) / all), clock),
-        h('div', { class: 'wrap' }, v.el, h('div', { class: 'foot' }, btn(t('run.quit'), () => { kept = v.value; quit(); }, 'quiet'), btn(t('run.skip'), () => finish('skipped')), next)));
+      root.replaceChildren(h('div', { class: 'bar' }, h('div', { class: 'wrap' }, h('span', {}, t(`types.${type}`)), h('span', { class: 'mute' }, t('run.of', { a: R.i + 1, b: items.length })), h('span', { class: 'sr' }, t('run.left', { s: total })), time), dots(before + R.i, all), clock),
+        h('div', { class: 'wrap' }, v.el, h('div', { class: 'foot' }, btn(t('run.quit'), (e) => { if (e.detail > 1) return; kept = v.value; quit(); }, 'quiet'), R.help ? null : h('span', { class: 'explainbtn' }, cost, explain), btn(t('run.skip'), (e) => { if (e.detail < 2) finish('skipped'); }), next)));
       keys((e) => { if (document.querySelector('dialog[open]')) return; const d = digit(e); if (d >= 0) v.choose(d); else if (isNext(e)) { e.preventDefault(); finish(); } });
       const old = stop; stop = () => { clearInterval(timer); old(); };
       if (kept !== null && it.type !== 'series') v.choose(kept);

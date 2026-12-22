@@ -2,7 +2,9 @@
 // separately (not translated word for word) because vocabulary difficulty does not
 // survive translation. The first option in "o" is always the correct one; the
 // display order is shuffled deterministically below.
-import { seeded, shuffle } from './draw.js';
+import { seeded, shuffle, TAG } from './draw.js';
+import * as de from './verbal-de.js';
+import * as en from './verbal-en.js';
 
 const analogies = {
   de: [
@@ -138,14 +140,20 @@ function mix(id, opts, keepLast) {
   const order = [...shuffle(free, seeded(n)), ...(keepLast ? [opts.length - 1] : [])];
   return { options: order.map((i) => opts[i]), key: order.indexOf(0) };
 }
-const simple = (type, a) => (list) => list.map(([id, b, stem, o]) => ({ id, type, a, b, c: 1 / o.length, stem, ...mix(id, o, false) }));
-const L = (list) => list.map(([id, b, text, stem, o]) => ({ id, type: 'logic', a: 1.2, b, c: 1 / o.length, text, stem, ...mix(id, o, true) }));
-const both = (src, fn) => ({ de: fn(src.de), en: fn(src.en) });
+const simple = (type, a) => (list) => list.map(([id, b, stem, o, hint], i) => ({ id, slot: id.slice(0, 3), type, a, b, c: 1 / o.length, stem, hint, ...mix(id, o, false) }));
+const L = (list) => list.map(([id, b, text, stem, o, hint]) => ({ id, slot: id.slice(0, 3), type: 'logic', a: 1.2, b, c: 1 / o.length, text, stem, hint, last: true, ...mix(id, o, true) }));
+// Every task has four versions of about the same difficulty: the first one stands above, the
+// others and the explanations are in verbal-de.js and verbal-en.js.
+const MORE = { de, en };
+const four = (src, type, fn) => Object.fromEntries(['de', 'en'].map((lang) => [lang, fn(src[lang].flatMap((row) => {
+  const [hint, ...rest] = MORE[lang][type][row[0]];
+  return [[...row, hint], ...rest.map((x, i) => (type === 'logic' ? [row[0] + TAG[i + 1], row[1], ...x, hint] : [row[0] + TAG[i + 1], row[1], ...x]))];
+})).map((it) => ({ ...it, v: Math.max(0, TAG.indexOf(it.id.slice(3))) }))]));
 
-export const analogyItems = both(analogies, simple('analogy', 1.2));
-export const logicItems = both(logic, L);
-export const vocabularyItems = both(vocabulary, simple('vocabulary', 1.3));
-export const knowledgeItems = both(knowledge, simple('knowledge', 1.1));
+export const analogyItems = four(analogies, 'analogy', simple('analogy', 1.2));
+export const logicItems = four(logic, 'logic', L);
+export const vocabularyItems = four(vocabulary, 'vocabulary', simple('vocabulary', 1.3));
+export const knowledgeItems = four(knowledge, 'knowledge', simple('knowledge', 1.1));
 
 export const verbalWarmup = {
   de: {

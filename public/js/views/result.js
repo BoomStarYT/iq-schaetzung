@@ -32,8 +32,8 @@ export function resultView(go) {
   return h('div', { class: 'wrap' },
     h('section', {}, h('h1', { class: 'small', tabindex: '-1' }, t('res.title')),
       r.notes[0] === 'invalid' && h('p', { class: 'lead err' }, t('res.note.invalid')),
-      h('div', { class: 'iqhead' }, h('div', { class: 'stack' }, h('p', { class: 'mute' }, t('res.iq')), h('p', { class: `iqnum${r.notes[0] === 'invalid' ? ' weak' : ''}` }, showIq(T)), !T.capped && h('p', { class: 'big' }, `${T.lo}–${T.hi}`), !T.capped && h('p', { class: 'mute' }, t('res.band'))),
-        h('div', { class: 'stack' }, fit(bell(T)), main))),
+      h('div', { class: 'iqhead' }, h('div', { class: 'stack' }, h('p', { class: 'mute' }, t('res.iq')), h('p', { class: `iqnum${r.notes[0] === 'invalid' ? ' weak' : ''}` }, T.capped ? (T.capped === 'high' ? '135+' : '<70') : T.iq), !T.capped && h('p', { class: 'big' }, `${T.lo}–${T.hi}`), !T.capped && h('p', { class: 'mute' }, t('res.band'))),
+        h('div', { class: 'stack' }, fit(bell(T, pct)), main, h('p', { class: 'small mute' }, t('res.crowd'))))),
     h('section', {}, h('div', { class: 'head' }, h('h2', {}, t('res.areas')), h('p', { class: 'lead' }, peak ? t('res.profile.peak', { a: t(`domains.${hi}`), b: t(`domains.${lo}`) }) : t('res.profile.flat'))),
       h('div', { class: 'stack' }, h('p', { class: 'legend' }, h('span', {}, h('i'), `${t('res.you')}, ${t('res.band')}`), h('span', {}, h('i', { class: 'a' }), sexed ? `${t(p.sex === 'm' ? 'res.grpM' : 'res.grpF')}, ${t('res.grpAge').replace(/^Ø |^Avg\. of /, '')}` : t('res.grpAge'))),
         h('div', { class: 'dom' }, dom.map((d) => h('div', {}, h('div', {}, h('h3', {}, t(`domains.${d}`)), h('p', { class: 'small mute' }, r.counted.includes(d) ? t(`domainText.${d}`) : t('res.notCounted'))), fit(range(r.domains[d], sexMean(d, p.sex))), h('p', { class: 'v' }, showIq(r.domains[d]), h('small', {}, r.domains[d].capped ? '' : showBand(r.domains[d])))))))),
@@ -49,7 +49,7 @@ export function resultView(go) {
         h('div', {}, h('h3', {}, t(`modules.${m}.name`)), h('p', { class: 'mute' }, t(`modules.${m}.text`))),
         v && v.facets.map((f) => meter(t(`parts.${f.id}`), f.v, m === 'mem' || m === 'read' ? facetText(f) : undefined)),
         v && ['mem', 'read', 'moral'].includes(m) && h('p', { class: 'small' }, t(`res.${m}Note`), v.wpm ? ` ${t('res.wpm', { n: v.wpm })}` : ''),
-        v?.pct && h('p', { class: 'small' }, t('res.brs', { p: v.pct })), v && m === 'cq' && h('p', { class: 'small' }, t('res.uses', { n: v.facets[0].n })),
+        v && m === 'crea' && h('p', { class: 'small' }, t('res.uses', { n: v.facets[0].n })),
         h('div', { class: 'row' }, btn(v ? t('res.redo') : t('res.startMod'), () => { S.queue = []; save(); go(m); }), h('span', { class: 'mute small' }, t('res.minutes', { m: MOD_MIN[m] })))); }))),
     h('section', { id: 'save' }, h('div', { class: 'head' }, h('h2', {}, t('res.save')), h('p', { class: 'lead' }, t('res.saveLead'))), saveBox()),
     h('section', {}, h('h2', {}, t('res.notes')), h('ul', { class: 'bullets' }, r.notes.map((n) => h('li', {}, t(`res.note.${n}`)))), h('div', { class: 'row' }, btn(t('res.again'), again), btn(t('res.del'), () => { reset(); save(); go('home'); }, 'quiet'))));
@@ -64,7 +64,7 @@ function allValues(r, dom) {
   return h('section', {}, h('div', { class: 'head' }, h('h2', {}, t('res.all')), h('p', { class: 'lead' }, t('res.allLead'))),
     table(head(t('res.allCols')), h('tbody', {}, line(t('res.allTotal'), r.total), dom.map((d) => line(t(`domains.${d}`) + (r.counted.includes(d) ? '' : ` (${t('res.notCounted')})`), r.domains[d])))),
     h('h3', {}, t('res.each')), h('p', { class: 'mute after' }, t('res.eachLead')),
-    h('p', { class: 'legend after' }, ['r', 'w', 'o'].map((m) => h('span', {}, h('i', { class: `mk ${m}` }), t(`res.marks.${m}`)))),
+    h('p', { class: 'legend after' }, ['r', ...(r.help ? ['h'] : []), 'w', 'o'].map((m) => h('span', {}, h('i', { class: `mk ${m}` }), t(`res.marks.${m}`)))),
     table(head(t('res.eachCols')), h('tbody', {}, ORDER.filter((x) => r.types[x]).map((x) => { const y = r.types[x]; return h('tr', {}, h('td', {}, t(`types.${x}`)), h('td', { class: 'n' }, h('span', { class: 'mks', role: 'img', 'aria-label': t('res.solved', { a: y.ok, b: y.n }) }, [...y.marks].map((m) => h('i', { class: `mk ${m}` })))), h('td', { class: 'n' }, `${y.ok} / ${y.n}`), h('td', { class: 'n' }, `${Math.round((100 * y.ok) / y.n)} %`), h('td', { class: 'n' }, t('res.secs', { n: Math.round(y.sec / y.n) }))); }))),
     h('h3', {}, t('res.prof')),
     table(h('tbody', {}, MODULES.flatMap((m) => { const v = S.mods[m]; return [h('tr', { class: 'top' }, h('td', {}, partName(m)), h('td', { class: 'n' }, !v ? t('res.profNone') : v.total === null ? '' : `${v.total} / 100`)), ...(v ? v.facets.map((f) => h('tr', { class: 'sub' }, h('td', {}, t(`parts.${f.id}`)), h('td', { class: 'n' }, facetText(f)))) : [])]; }))));

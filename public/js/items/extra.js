@@ -1,4 +1,4 @@
-// Three optional parts that were added later: memory, reading, moral values.
+// Three optional parts: memory, reading, moral values.
 //  memory : digit span and Corsi span, procedure as usual (one item per second, two trials
 //           per length, stop after two misses), age norms from Monaco et al. (2013/2015)
 //  reading: own texts and questions; processes named as in the PISA 2018 framework
@@ -7,10 +7,13 @@
 import { seeded, shuffle } from './draw.js';
 const T = (de, en) => ({ de, en });
 
-export const WORDS = {
-  de: ['Lampe', 'Fluss', 'Nagel', 'Kuchen', 'Zebra', 'Mantel', 'Brücke', 'Wolke', 'Gitarre', 'Teppich', 'Löffel', 'Vulkan'],
-  en: ['lamp', 'river', 'nail', 'cake', 'zebra', 'coat', 'bridge', 'cloud', 'guitar', 'carpet', 'spoon', 'volcano'],
-};
+// four lists, each without obvious links between the words
+export const WORDS = [
+  { de: ['Lampe', 'Fluss', 'Nagel', 'Kuchen', 'Zebra', 'Mantel', 'Brücke', 'Wolke', 'Gitarre', 'Teppich', 'Löffel', 'Vulkan'], en: ['lamp', 'river', 'nail', 'cake', 'zebra', 'coat', 'bridge', 'cloud', 'guitar', 'carpet', 'spoon', 'volcano'] },
+  { de: ['Kerze', 'Wiese', 'Hammer', 'Suppe', 'Igel', 'Schal', 'Turm', 'Regen', 'Trommel', 'Spiegel', 'Gabel', 'Wüste'], en: ['candle', 'meadow', 'hammer', 'soup', 'hedgehog', 'scarf', 'tower', 'rain', 'drum', 'mirror', 'fork', 'desert'] },
+  { de: ['Koffer', 'Insel', 'Schraube', 'Käse', 'Tiger', 'Handschuh', 'Treppe', 'Nebel', 'Flöte', 'Kissen', 'Teller', 'Höhle'], en: ['suitcase', 'island', 'screw', 'cheese', 'tiger', 'glove', 'stairs', 'fog', 'flute', 'pillow', 'plate', 'cave'] },
+  { de: ['Schirm', 'Hafen', 'Zange', 'Honig', 'Adler', 'Stiefel', 'Fenster', 'Schnee', 'Geige', 'Decke', 'Kanne', 'Gletscher'], en: ['umbrella', 'harbour', 'pliers', 'honey', 'eagle', 'boot', 'window', 'snow', 'violin', 'blanket', 'jug', 'glacier'] },
+];
 const memory = [
   { id: 'words', kind: 'wordshow' },
   { id: 'forward', kind: 'digits', back: false, from: 3, to: 9 },
@@ -44,12 +47,36 @@ export const TEXTS = [
     'We like to treat forgetting as a malfunction. A name escapes us, and at once we speak of a bad memory. Yet a mind that kept everything would by no means be a better mind. Someone who remembers every single door they have ever walked through does not yet know what a door is. For that, they must be able to disregard colour, handle and scratches.',
     'Let nobody object that this is praise of carelessness. A librarian who removes outdated books is not careless; she makes sure that the remaining ones can be found. Our memory seems to proceed in a similar way, except that it does not ask our permission. This is precisely what makes it suspicious to us: we only notice the sorting out when, for once, the wrong thing is missing. Of the thousand times it has relieved us, we learn nothing.',
     'It does not follow, of course, that all forgetting is useful. If you forget an appointment or a promise, the reference to the librarian is of little help. It only follows that the complaint about forgetting keeps poor accounts: it records the losses and is silent about the gains.'] }),
+  T({ title: 'Offene Velowerkstatt', body: [
+    'Die offene Velowerkstatt am Bahnweg hat mittwochs von 17 bis 20 Uhr und samstags von 10 bis 14 Uhr offen. Hier reparierst du dein Velo selbst. Freiwillige helfen dir, wenn du nicht weiterkommst, sie übernehmen die Arbeit aber nicht für dich.',
+    'Das Werkzeug liegt bereit und ist gratis. Neue Ersatzteile kosten etwas. Findest du ein gebrauchtes Teil in der grünen Kiste, darfst du es umsonst mitnehmen. Elektrovelos können wir nur mechanisch reparieren, also zum Beispiel Bremsen und Reifen, nicht aber den Motor oder den Akku.',
+    'Am letzten Samstag im Monat gibt es einen Kurs für Anfänger. Dafür musst du dich anmelden, weil es nur acht Plätze gibt. An diesem Tag ist die Werkstatt für alle anderen geschlossen.'] },
+  { title: 'Open bike workshop', body: [
+    'The open bike workshop on Station Lane is open on Wednesdays from 5 to 8 p.m. and on Saturdays from 10 a.m. to 2 p.m. Here you repair your bike yourself. Volunteers help you when you get stuck, but they do not do the work for you.',
+    'Tools are provided and free of charge. New spare parts cost money. If you find a used part in the green box, you may take it for nothing. We can only carry out mechanical repairs on electric bikes, such as brakes and tyres, but not the motor or the battery.',
+    'On the last Saturday of the month there is a course for beginners. You have to sign up for it because there are only eight places. On that day the workshop is closed to everybody else.'] }),
+  T({ title: 'Musik in der Stillarbeit', body: [
+    'An der Schule Talbach durften die Klassen ein Semester lang während der Stillarbeit leise Musik hören. Die Idee kam aus der Klasse 9b, und die Lehrpersonen waren zuerst skeptisch. Am Ende des Semesters lag der Notenschnitt der Schule um zwei Zehntel höher als im Semester davor.',
+    'Die Schulleitung feierte das Ergebnis, doch eine Mathematiklehrerin wies auf etwas hin: Im selben Semester hatte die Schule auch eine tägliche Hausaufgabenhilfe eingeführt. Welche der beiden Neuerungen gewirkt habe, lasse sich so nicht sagen. Auffällig sei ausserdem, dass sich gerade jene Klassen am stärksten verbessert hatten, in denen kaum Musik lief.',
+    'Abgeschafft wird die Regel trotzdem nicht. In einer Befragung sagten nämlich viele, dass sie sich mit Musik wohler fühlten, auch wenn sie nicht mehr lernten. Für das nächste Jahr plant die Schule einen echten Vergleich: Die Hälfte der Klassen hört Musik, die andere nicht, und die Hausaufgabenhilfe bleibt für alle gleich.'] },
+  { title: 'Music during quiet work', body: [
+    'For one term, classes at Talbach School were allowed to listen to soft music during quiet work. The idea came from class 9b, and the teachers were sceptical at first. At the end of the term the average grade of the school was slightly higher than in the term before.',
+    'The head teacher celebrated the result, but a maths teacher pointed something out: in the same term the school had also introduced daily homework support. Which of the two changes had worked could not be said, she argued. It was also striking that the classes which had improved most were the very ones in which hardly any music was played.',
+    'The rule will not be abolished all the same. In a survey, many said that they felt more comfortable with music, even if they did not learn more. For next year the school is planning a proper comparison: half of the classes will listen to music, the other half will not, and homework support will stay the same for everybody.'] }),
+  T({ title: 'Über das Warten', body: [
+    'Das Warten hat einen schlechten Ruf. Es gilt als Zeit, die uns gestohlen wird, und kaum dauert es länger als eine Minute, greifen wir zum Telefon. Merkwürdig ist nur, dass wir dieselbe Minute, wenn wir sie freiwillig auf einer Parkbank verbringen, eine Pause nennen. An der Uhr kann der Unterschied also nicht liegen.',
+    'Was uns am Warten stört, ist weniger die Leere als die Abhängigkeit. Wer wartet, hat die Entscheidung, wann es weitergeht, jemand anderem überlassen: dem Zug, der Ärztin, dem Regen. Deshalb hilft es auch so wenig, wenn man uns Zeitschriften hinlegt. Eine Anzeige mit der verbleibenden Zeit gibt uns zwar nichts zu tun, aber sie beruhigt weit mehr.',
+    'Nun könnte man folgern, man müsse das Warten nur abschaffen. Aber wer nie wartet, verlernt etwas. Vorfreude zum Beispiel ist nichts anderes als ein Warten, dem wir zugestimmt haben. Zu bekämpfen wäre also nicht das Warten selbst, sondern die Ungewissheit, in der man uns dabei lässt.'] },
+  { title: 'On waiting', body: [
+    'Waiting has a bad reputation. It is regarded as time stolen from us, and as soon as it lasts longer than a minute, we reach for the phone. The strange thing is that we call the very same minute a break if we choose to spend it on a park bench. So the difference cannot lie in the clock.',
+    'What bothers us about waiting is not so much the emptiness as the dependence. Those who wait have left the decision about when things will go on to somebody else: the train, the doctor, the rain. That is also why it helps so little to put out magazines for us. A display showing the remaining time gives us nothing to do, and yet it is far more calming.',
+    'One might conclude that waiting simply has to be abolished. But those who never wait unlearn something. Looking forward to something, for example, is nothing other than waiting to which we have agreed. What ought to be fought, then, is not waiting itself but the uncertainty in which we are left.'] }),
 ];
 const q = (id, text, facet, stem, o) => {
   const order = shuffle(o.map((_, i) => i), seeded([...id].reduce((s, c) => s * 37 + c.charCodeAt(0), 11)));
   return { id, kind: 'readq', text, facet, stem, options: order.map((i) => o[i]), points: order.map((i) => (i === 0 ? 1 : 0)) };
 };
-const reading = [
+const reading1 = [
   { id: 'X1', kind: 'read', text: 0 },
   q('RQ1', 0, 'locate', T('Wann darf man das Wasser vom Hahn am Schuppen benutzen?', 'When may the tap by the shed be used?'), [T('wenn beide Regentonnen leer sind', 'when both rain barrels are empty'), T('wenn eine der beiden Regentonnen leer ist', 'when one of the two rain barrels is empty'), T('wenn es mehrere Tage nicht geregnet hat', 'when it has not rained for several days'), T('wenn es vor 10 Uhr oder nach 18 Uhr ist', 'when it is before 10 a.m. or after 6 p.m.')]),
   q('RQ2', 0, 'infer', T('Eine Frau ohne Beet möchte sich den Garten im Juli ansehen. Was braucht sie dafür?', 'A woman without a plot would like to look at the garden in July. What does she need?'), [T('eine Begleitung, die ein Beet hat', 'the company of somebody who has a plot'), T('einen Schlüssel, den ihr jemand ausleiht', 'a key that somebody lends her'), T('einen Platz auf der Warteliste', 'a place on the waiting list'), T('nichts, weil der Garten dann offen ist', 'nothing, because the garden is open then')]),
@@ -66,6 +93,23 @@ const reading = [
   q('RQ11', 2, 'locate', T('Warum kommt uns das Vergessen laut Text verdächtig vor?', 'According to the text, why does forgetting seem suspicious to us?'), [T('weil es uns nur auffällt, wenn das Falsche fehlt', 'because we only notice it when the wrong thing is missing'), T('weil wir es für ein Zeichen des Alters halten', 'because we take it for a sign of ageing'), T('weil es das Wichtige zuerst trifft', 'because it affects the important things first'), T('weil wir nicht verstehen, wie es funktioniert', 'because we do not understand how it works')]),
   q('RQ12', 2, 'evaluate', T('Welchen Einwand gegen das Lob des Vergessens lässt der Text gelten?', 'Which objection to praising forgetting does the text accept?'), [T('Manches Vergessen schadet, etwa bei einem Versprechen.', 'Some forgetting does harm, for example with a promise.'), T('Wer das Vergessen lobt, lobt die Nachlässigkeit.', 'Whoever praises forgetting praises carelessness.'), T('Das Gedächtnis fragt uns nicht um Erlaubnis.', 'Memory does not ask our permission.'), T('Ohne Erinnerung kann man keine Begriffe bilden.', 'Without memory you cannot form concepts.')]),
 ];
+const reading2 = [
+  { id: 'X4', kind: 'read', text: 3 },
+  q('RQ13', 3, 'locate', T('Wofür musst du in der Werkstatt bezahlen?', 'What do you have to pay for in the workshop?'), [T('für neue Ersatzteile', 'new spare parts'), T('für das Ausleihen von Werkzeug', 'borrowing tools'), T('für Teile aus der grünen Kiste', 'parts from the green box'), T('für die Hilfe der Freiwilligen', 'help from the volunteers')]),
+  q('RQ14', 3, 'infer', T('Kim möchte am letzten Samstag im Monat eine Bremse wechseln, aber keinen Kurs besuchen. Was gilt?', 'Kim would like to change a brake on the last Saturday of the month without taking a course. What applies?'), [T('Kim muss an einem anderen Tag kommen.', 'Kim has to come on another day.'), T('Kim muss sich vorher anmelden.', 'Kim has to sign up beforehand.'), T('Kim kann zwischen 10 und 14 Uhr kommen.', 'Kim can come between 10 a.m. and 2 p.m.'), T('Kim muss eigenes Werkzeug mitbringen.', 'Kim has to bring tools along.')]),
+  q('RQ15', 3, 'infer', T('Womit kann die Werkstatt bei einem Elektrovelo helfen?', 'What can the workshop help with on an electric bike?'), [T('mit einem platten Reifen', 'a flat tyre'), T('mit einem schwachen Akku', 'a weak battery'), T('mit einem lauten Motor', 'a noisy motor'), T('mit gar nichts', 'nothing at all')]),
+  q('RQ16', 3, 'evaluate', T('Welche dieser Fragen bleibt im Text offen?', 'Which of these questions does the text leave open?'), [T('was der Kurs für Anfänger kostet', 'what the course for beginners costs'), T('warum man sich für den Kurs anmelden muss', 'why you have to sign up for the course'), T('ob man eigenes Werkzeug braucht', 'whether you need your own tools'), T('wer die Reparatur ausführt', 'who carries out the repair')]),
+  { id: 'X5', kind: 'read', text: 4 },
+  q('RQ17', 4, 'locate', T('Was wurde im selben Semester ausserdem eingeführt?', 'What else was introduced in the same term?'), [T('eine tägliche Hausaufgabenhilfe', 'daily homework support'), T('eine längere Mittagspause', 'a longer lunch break'), T('ein neuer Mathematikunterricht', 'new maths lessons'), T('eine Regel gegen Telefone', 'a rule against phones')]),
+  q('RQ18', 4, 'evaluate', T('Was im Text spricht am stärksten dagegen, dass die Musik die Noten verbessert hat?', 'What in the text is the strongest argument against music having improved the grades?'), [T('Klassen, in denen kaum Musik lief, verbesserten sich am meisten.', 'Classes in which hardly any music was played improved most.'), T('Die Lehrpersonen waren am Anfang skeptisch.', 'The teachers were sceptical at the beginning.'), T('Die Musik durfte nur leise gehört werden.', 'Only soft music was allowed.'), T('Die Idee kam aus einer einzelnen Klasse.', 'The idea came from a single class.')]),
+  q('RQ19', 4, 'infer', T('Warum behält die Schule die Regel bei?', 'Why does the school keep the rule?'), [T('Viele fühlen sich mit Musik wohler.', 'Many feel more comfortable with music.'), T('Die Musik hat die Noten nachweislich verbessert.', 'It has been shown that music improved the grades.'), T('Die Klasse 9b hat erneut darum gebeten.', 'Class 9b asked for it again.'), T('Der Vergleich mit anderen Klassen war eindeutig.', 'The comparison with other classes was clear.')]),
+  q('RQ20', 4, 'infer', T('Warum soll die Hausaufgabenhilfe im geplanten Vergleich für alle gleich bleiben?', 'Why should homework support stay the same for everybody in the planned comparison?'), [T('damit ein Unterschied nur von der Musik kommen kann', 'so that a difference can only come from the music'), T('damit alle Klassen bessere Noten bekommen', 'so that all classes get better grades'), T('damit sich niemand benachteiligt fühlt', 'so that nobody feels disadvantaged'), T('damit die Lehrpersonen weniger Arbeit haben', 'so that the teachers have less work')]),
+  { id: 'X6', kind: 'read', text: 5 },
+  q('RQ21', 5, 'locate', T('Was beruhigt Wartende laut Text am meisten?', 'According to the text, what calms people most while they wait?'), [T('zu wissen, wie lange es noch dauert', 'knowing how much longer it will take'), T('etwas zum Lesen zu haben', 'having something to read'), T('draussen warten zu dürfen', 'being allowed to wait outside'), T('das Telefon benutzen zu können', 'being able to use the phone')]),
+  q('RQ22', 5, 'infer', T('Was zeigt der Vergleich mit der Parkbank?', 'What does the comparison with the park bench show?'), [T('Die Dauer allein macht das Warten nicht unangenehm.', 'Duration alone does not make waiting unpleasant.'), T('Im Freien vergeht die Zeit schneller.', 'Time passes faster outdoors.'), T('Pausen sind meistens kürzer als Wartezeiten.', 'Breaks are mostly shorter than waiting times.'), T('Ohne Telefon wartet man ruhiger.', 'People wait more calmly without a phone.')]),
+  q('RQ23', 5, 'infer', T('Wodurch unterscheidet sich Vorfreude laut Text vom lästigen Warten?', 'According to the text, how does looking forward to something differ from annoying waiting?'), [T('Wir sind damit einverstanden.', 'We have agreed to it.'), T('Sie dauert weniger lange.', 'It does not last as long.'), T('Wir haben dabei etwas zu tun.', 'We have something to do meanwhile.'), T('Sie hängt von niemand anderem ab.', 'It does not depend on anybody else.')]),
+  q('RQ24', 5, 'evaluate', T('Welche Massnahme passt am besten zur Meinung im Text?', 'Which measure fits the opinion in the text best?'), [T('bei Verspätungen sofort anzeigen, wie lange es dauert', 'showing at once how long a delay will last'), T('Wartezimmer mit mehr Zeitschriften ausstatten', 'putting more magazines in waiting rooms'), T('alle Wartezeiten vollständig abschaffen', 'abolishing all waiting times completely'), T('Wartende bitten, ihr Telefon wegzulegen', 'asking people to put their phones away')]),
+];
 
 const M = {
   care: [[1, 'Ich mache andere Menschen gerne glücklich.', 'I love to make other people happy.'], [1, 'Ich gebe mir besondere Mühe, Menschen aufzumuntern, die bedrückt wirken.', 'I go out of my way to cheer up people who appear down.'], [-1, 'Ich versuche, anderen keine Gefallen zu tun.', 'I try not to do favors for others.'], [-1, 'Ich bin nur nett zu anderen, wenn sie es auch zu mir waren.', 'I am only kind to others if they have been kind to me.']],
@@ -79,8 +123,10 @@ const moralParts = Object.entries(M).map(([id, list]) => ({ id, items: list.map(
 // asked in rounds so that the six areas alternate
 const moralOrder = [0, 2, 1, 3].flatMap((r) => moralParts.map((p) => p.items[r]));
 
+const readSet = (items) => ({ items, parts: ['locate', 'infer', 'evaluate'].map((f) => ({ id: f, items: items.filter((x) => x.facet === f) })) });
+// every entry is a list of sets; a new attempt takes the next one
 export const extra = {
-  mem: { items: memory, parts: [] },
-  read: { items: reading, parts: ['locate', 'infer', 'evaluate'].map((f) => ({ id: f, items: reading.filter((x) => x.facet === f) })) },
-  moral: { items: moralOrder, parts: moralParts },
+  mem: WORDS.map((_, words) => ({ words, items: memory, parts: [] })),
+  read: [readSet(reading1), readSet(reading2)],
+  moral: [{ items: moralOrder, parts: moralParts }],
 };

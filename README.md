@@ -1,6 +1,6 @@
 # IQ-Schätzung
 
-Website auf Deutsch und Englisch, die den IQ in vier Bereichen schätzt. Dazu kommen sieben freiwillige Teile: Gedächtnis, Leseverständnis, EQ, SQ, AQ, CQ und moralische Werte. Sie läuft gratis bei Cloudflare, ohne Datenbank und ohne Cookies von uns. Wer will, bekommt sein Ergebnis als PDF oder per E-Mail.
+Website auf Deutsch und Englisch, die den IQ in vier Bereichen schätzt. Dazu kommen sieben freiwillige Teile: Gedächtnis, Leseverständnis, emotionale und soziale Kompetenz, Widerstandskraft, Kreativität und moralische Werte. Sie läuft gratis bei Cloudflare, ohne Datenbank und ohne Cookies von uns. Wer will, bekommt sein Ergebnis als PDF oder per E-Mail.
 
 ## So ist die Website jetzt online
 
@@ -53,6 +53,12 @@ Geh zu **Workers & Pages > iq-schaetzung > Settings > Variables and Secrets > Ad
 
 Klicke auf **Deploy**. Mach dann einen Kurztest und schick dir das Ergebnis selbst.
 
+## Aufgaben-Pool
+
+- Jede Aufgabe hat vier Varianten (`M05`, `M05b`, `M05c`, `M05d`). `makeForm` in `public/js/battery.js` wählt für jeden Test Varianten aus, die in diesem Browser noch nicht vorkamen, und mischt die Reihenfolge.
+- Bilder und Zahlen: `matrices.js`, `series.js`, `folding.js`, `rotation-data.js` (erzeugt mit `node tools/gen-rotation.mjs`). Sprache und Wissen: `verbal.js` (erste Variante), `verbal-de.js` und `verbal-en.js` (übrige Varianten und alle Erklärungen).
+- «Frage erklären»: Eine danach gelöste Aufgabe zählt mit dem Gewicht `HELP` in `norms.js`.
+
 ## Sicherheit
 
 - Im Code und im Browser steht kein geheimer Schlüssel. Die drei Secrets liegen bei Cloudflare, `MAIL_SECRET` zusätzlich in deinem Google-Skript.
@@ -84,4 +90,4 @@ Die Schwierigkeit jeder Aufgabe ist geschätzt und nicht gemessen. Genauer wird 
 
 ## Lizenzen
 
-Schriften Geist und Geist Mono: SIL Open Font License. PDF-Bibliothek jsPDF: MIT. IPIP-Aussagen: gemeinfrei. Brief Resilience Scale, deutsche Fassung: Chmitorz et al. (2018), CC BY. Der Stil orientiert sich an der xAI-Analyse von getdesign.md; Logo und Hausschrift von xAI werden nicht verwendet.
+Schriften Geist, Geist Mono und IQ Dots (angepasste Fassung von Doto): SIL Open Font License 1.1 (Texte in `public/fonts`). PDF-Bibliothek jsPDF: MIT (Text in `public/js/vendor`). IPIP-Aussagen: gemeinfrei. Aufgaben, Texte, Bilder und Gestaltung sind für diese Website erstellt.

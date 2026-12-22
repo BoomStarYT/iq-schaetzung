@@ -23,6 +23,10 @@ export function shape(kind, { x = 50, y = 50, r = 30, fill = 0, rot = 0, sw = 3 
   if (kind === 'triangle') return `<polygon points="${regular(3, r * 1.2, x, y + r * 0.16, rot)}" ${attrs}/>`;
   if (kind === 'pentagon') return `<polygon points="${regular(5, r * 1.08, x, y, rot)}" ${attrs}/>`;
   if (kind === 'hexagon') return `<polygon points="${regular(6, r * 1.05, x, y, rot)}" ${attrs}/>`;
+  if (kind === 'star') {
+    const p = []; for (let i = 0; i < 10; i++) { const a = ((-90 + rot + 36 * i) * Math.PI) / 180, q = i % 2 ? r * 0.5 : r * 1.12; p.push(`${f(x + q * Math.cos(a))},${f(y + r * 0.06 + q * Math.sin(a))}`); }
+    return `<polygon points="${p.join(' ')}" ${attrs}/>`;
+  }
   if (kind === 'cross') {
     const a = r * 0.36, b = r;
     const p = [[-a, -b], [a, -b], [a, -a], [b, -a], [b, a], [a, a], [a, b], [-a, b], [-a, a], [-b, a], [-b, -a], [-a, -a]];
@@ -50,6 +54,8 @@ export function seeded(seed) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
+// parallel versions of one task: M05, M05b, M05c, M05d
+export const TAG = ['', 'b', 'c', 'd'];
 export function shuffle(list, rnd) {
   const a = list.slice();
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }

@@ -48,7 +48,7 @@ export async function makePdf(S) {
   const a = tot.capped === 'high' ? 135 : tot.capped === 'low' ? 55 : c(tot.lo), b = tot.capped === 'high' ? 145 : tot.capped === 'low' ? 70 : c(tot.hi);
   d.setDrawColor(200); d.setLineWidth(0.25); for (let v = a; v <= b; v += 0.5) d.line(X(v), B, X(v), Y(v));
   d.setDrawColor(90); d.setLineWidth(0.4); for (let v = 55; v < 145; v++) d.line(X(v), Y(v), X(v + 1), Y(v + 1));
-  if (!tot.capped) { d.setDrawColor(255, 122, 23); d.setLineWidth(0.8); d.line(X(c(tot.iq)), B, X(c(tot.iq)), Y(c(tot.iq))); }
+  if (!tot.capped) { d.setDrawColor(0); d.setLineWidth(1); d.line(X(c(tot.iq)), B, X(c(tot.iq)), Y(c(tot.iq))); }
   d.setLineWidth(0.2); y = B; rule(); y += 5; for (const v of [70, 85, 100, 115, 130]) text(String(v), 9, 110, X(v), { align: 'center' }); y += 12;
   text(t('res.areas'), 14); y += 5; rule(); y += 7;
   for (const [n, iq, band, on] of x.domains) { text(n + (on ? '' : ` (${t('res.notCounted')})`)); text(iq, 11, 20, 150, { align: 'right' }); text(band, 11, 110, R, { align: 'right' }); y += 3; rule(); y += 6; }
