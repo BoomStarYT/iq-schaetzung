@@ -78,5 +78,5 @@ function saveBox() {
     try { await saveFile(getLang() === 'de' ? 'IQ-Schaetzung.pdf' : 'IQ-Estimate.pdf', await makePdf(S)); } catch { err.textContent = t('res.pdfErr'); }
     pdf.disabled = false; pdf.textContent = t('res.pdf');
   }, 'primary');
-  return h('div', { class: 'two' }, h('div', { class: 'card stack' }, h('h3', {}, 'PDF'), h('div', {}, pdf), err), h('div', { class: 'card stack' }, h('h3', {}, t('res.mail')), mailForm(S, () => mailBody(S))));
+  return h('div', { class: 'stack' }, h('div', { class: 'card stack' }, h('h3', {}, t('res.mail')), mailForm(S, () => mailBody(S))), h('div', { class: 'card stack' }, h('h3', {}, 'PDF'), h('div', {}, pdf), err));
 }

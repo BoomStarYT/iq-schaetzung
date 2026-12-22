@@ -128,10 +128,10 @@ export default {
     save: 'Save your result', saveLead: 'Without a PDF or e-mail, the result is gone as soon as you close the tab.', pdf: 'Download as PDF', pdfErr: 'The PDF could not be created. Please try again.', making: 'Creating PDF',
     mail: 'Send by e-mail', mailL: 'E-mail address', consent: 'I agree that my address and my result are processed once to send this e-mail.', send: 'Send', sending: 'Sending', sent: 'Sent. Please also check your spam folder.',
     mailErr: { email: 'Please enter a valid e-mail address.', consent: 'Please confirm the processing first.', token: 'Please wait for the security check to finish and try again.', rate: 'Too many attempts. Please wait a minute.', quota: 'The daily e-mail limit has been reached. Please download the PDF or try again tomorrow.', other: 'The e-mail could not be sent. Please download the PDF.' },
-    mailOwn: 'Open in the installed mail program', mailOwnHint: 'Choose what you write with. Your result is already in the message, you only add the address.', mailOther: 'Outlook or Thunderbird on your computer?', mailCopy: 'Copy text', mailCopied: 'Copied. You can now paste the text anywhere.', mailCopyErr: 'Copying did not work. Please download the PDF instead.',
+    mailOwn: 'Open in the installed mail program', mailView: 'Preview of the e-mail', mailLead: 'This is what your e-mail looks like. Three steps to send it:', mailSteps: ['Click Gmail or Outlook. The designed e-mail is copied and an empty message opens.', 'Click into the text field and paste it with Ctrl+V (Mac: Cmd+V, phone: long press, then “Paste”).', 'Enter the address and send it.'], mailOther: 'Prefer it without the design, as plain text?', mailCopy: 'Copy only', mailCopied: 'Copied. Now paste the e-mail into your message.', mailCopyErr: 'Copying did not work. Download the PDF instead and attach it.',
     again: 'New test', del: 'Delete result', none: 'There is no result yet.',
   },
   method: { title: 'Method and sources' }, privacy: { title: 'Privacy' },
   footer: 'An estimate for learning purposes. Not an official IQ test and not a diagnosis.',
-  mailText: { noMoral: 'For privacy reasons, moral values are only shown on the website and in the PDF.', subject: 'Your IQ estimate result', hello: 'Here is your result:', total: 'Estimated IQ', range: '90% range', foot: 'Unsupervised estimate, not an official IQ test.' },
+  mailText: { noMoral: 'For privacy reasons, moral values are only shown on the website and in the PDF.', total: 'Estimated IQ', range: '90% range' },
 };

@@ -329,3 +329,8 @@ dialog p { color: var(--ink); font-size: 18px; line-height: 26px; margin-bottom:
 .sum { display: grid; gap: 4px; padding: 18px 22px; background: var(--card); border-radius: 18px; font-size: 14px; line-height: 21px; }
 .sum b { color: var(--ink); font-size: 20px; line-height: 28px; }
 .say .pt { font-family: var(--sans); font-weight: 600; margin: 0 .06em; }
+.mailgrid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 40px; align-items: center; }
+.mailview { height: 560px; overflow: hidden auto; background: #fff; border-radius: 12px; border: 1px solid var(--line); }
+.mailsteps { margin: 0; padding-left: 1.4em; display: grid; gap: 10px; color: var(--body); }
+@media (max-width: 900px) { .mailgrid { grid-template-columns: minmax(0, 1fr); gap: 24px; } .mailview { height: 460px; } }
+.mailgrid .mailsteps { margin-top: 12px; }

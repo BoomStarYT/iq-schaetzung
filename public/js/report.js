@@ -3,6 +3,7 @@ import { t, getLang, facetText, partName } from './i18n.js';
 import { MODULES } from './items/profiles.js';
 import { DOMAINS } from './norms.js';
 import { ORDER } from './battery.js';
+import { mailText, SITE } from './mail-template.js';
 import { countryName } from './views/setup.js';
 
 const plainIq = (r) => (r.capped === 'high' ? `${r.max}+` : r.capped === 'low' ? `< ${r.min}` : String(r.iq));
@@ -19,9 +20,10 @@ export function reportLines(S) {
 const mailMods = (mods) => { const some = mods.filter((x) => x[3] !== 'moral'); return [...(some.length ? ['', `${t('res.extra')}:`, ...some.flatMap(([a, b, fs]) => [`${a}: ${b}`, ...fs.map(([n, v]) => `- ${n}: ${v}`)])] : []), ...(some.length < mods.length ? ['', t('mailText.noMoral')] : [])]; };
 export function mailBody(S) {
   const x = reportLines(S), row = ([a, b, c]) => `${a}: ${b}${c ? ` (${/^\d/.test(c) ? `${t('mailText.range')}: ` : ''}${c})` : ''}`;
-  return [t('mailText.hello'), '', row(x.total), ...x.domains.map((d) => row(d) + (d[3] ? '' : `, ${t('res.notCounted')}`)),
+  const T = mailText(getLang());
+  return [T.thanks, '', T.intro, '', row(x.total), ...x.domains.map((d) => row(d) + (d[3] ? '' : `, ${t('res.notCounted')}`)),
     '', `${t('res.each')}:`, ...ORDER.filter((k) => S.result.types[k]).map((k) => `${t(`types.${k}`)}: ${t('res.solved', { a: S.result.types[k].ok, b: S.result.types[k].n })}`),
-    ...mailMods(x.mods), '', t('mailText.foot')].join('\n');
+    ...mailMods(x.mods), '', `${T.playT}:`, T.play, ...T.points.map((p) => `- ${p}`), '', SITE].join('\n');
 }
 let lib;
 const load = () => (lib ??= new Promise((ok, no) => {

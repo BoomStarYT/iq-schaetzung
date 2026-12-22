@@ -2,7 +2,8 @@
 // own result. No key is in this file: all secrets come from the Worker settings (env).
 //   Variables: TURNSTILE_SITEKEY (public), CONTACT (optional, public)
 //   Secrets:   TURNSTILE_SECRET, MAIL_URL, MAIL_SECRET
-import { validate, renderMail, canonical, network } from './mail.js';
+import { validate, canonical, network } from './mail.js';
+import { renderMail } from '../public/js/mail-template.js';
 
 const MAX_BODY = 6000;
 const HEADERS = {
@@ -52,7 +53,7 @@ async function send(request, env, url) {
   if (!(await human(body.token, env, url.hostname))) return json({ error: 'token' }, 403);
   if (!(await env.TO_LIMIT.limit({ key: await digest(canonical(data.email)) })).success) return json({ error: 'rate' }, 429, { 'retry-after': '60' });
 
-  const mail = renderMail(data);
+  const mail = renderMail(data, { site: `${url.origin}/`, auto: true });
   const r = await fetch(env.MAIL_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ secret: env.MAIL_SECRET, to: data.email, ...mail }), signal: AbortSignal.timeout(20000) });
   const out = r.ok ? await r.json().catch(() => ({})) : {};
   if (out.ok === true) return json({ ok: true });

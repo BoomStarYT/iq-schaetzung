@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../server/index.js';
-import { validate, renderMail, canonical, network } from '../server/mail.js';
+import { validate, canonical, network } from '../server/mail.js';
+import { renderMail } from '../public/js/mail-template.js';
 
 const O = 'https://iq.example.workers.dev';
 const ok = { iq: 112, lo: 100, hi: 124, cap: '' };
@@ -51,4 +52,14 @@ test('limits of the scale reach the mail as "or higher" and "or lower"', () => {
   const high = send({ iq: 145, lo: 139, hi: 163, cap: 'high' }), low = send({ iq: 70, lo: 50, hi: 76, cap: 'low' });
   assert.match(renderMail(high).text, /145 oder höher/); assert.match(renderMail({ ...low, lang: 'en' }).text, /70 or lower/);
   assert.equal(send({ iq: 180, lo: 170, hi: 190, cap: '' }).error, 'result'); assert.equal(send({ iq: 144, lo: 139, hi: 163, cap: 'high' }).error, 'result');
+});
+
+test('designed mail: thanks, honest note, graphics, no foreign files, small enough', () => {
+  const full = { ...good(), result: { ...good().result, types: { matrix: [9, 15], logic: [0, 9] } } };
+  for (const lang of ['de', 'en']) for (const auto of [true, false]) {
+    const m = renderMail(validate({ ...full, lang }), { auto });
+    for (const x of [m.html, m.text]) { assert.match(x, lang === 'de' ? /Danke/ : /Thank you/); assert.match(x, lang === 'de' ? /spielerisches Schätzen/ : /playful estimate/); assert.match(x, /112/); assert.match(x, /9 \/ 15/); assert.ok(!/undefined|NaN|\{\w+\}/.test(x)); }
+    assert.ok(!/<(img|script|link|style)|url\(/i.test(m.html)); assert.ok(m.html.length < 60000, `${m.html.length}`);
+  }
+  for (const types of [{ matrix: [10, 9] }, { matrix: ['1', 9] }, { matrix: 3 }, 'x']) assert.equal(validate({ ...full, result: { ...full.result, types } }).error, 'result');
 });

@@ -19,7 +19,7 @@ function setup() {
 function doPost(e) {
   try {
     var secret = PropertiesService.getScriptProperties().getProperty('MAIL_SECRET');
-    if (!secret || secret.length < 32 || !e || !e.postData || e.postData.length > 40000) return reply({ ok: false, error: 'other' });
+    if (!secret || secret.length < 32 || !e || !e.postData || e.postData.length > 90000) return reply({ ok: false, error: 'other' });
     var d = JSON.parse(e.postData.contents);
     if (!same(String(d.secret || ''), secret)) return reply({ ok: false, error: 'other' });
     if (!/^[^\s@,;:<>()[\]\\"']{1,64}@[A-Za-z0-9.-]{1,250}\.[A-Za-z]{2,24}$/.test(String(d.to))) return reply({ ok: false, error: 'other' });

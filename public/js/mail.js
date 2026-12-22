@@ -3,6 +3,9 @@
 import { h, btn } from './ui.js';
 import { t, getLang } from './i18n.js';
 import { DOMAINS } from './norms.js';
+import { ORDER } from './battery.js';
+import { MODULES } from './items/profiles.js';
+import { renderMail } from './mail-template.js';
 
 const EMAIL = /^[^\s@,;<>()[\]\\"']{1,64}@[a-z0-9](?:[a-z0-9.-]{0,250}[a-z0-9])?\.[a-z]{2,24}$/i;
 let config, script;
@@ -15,30 +18,55 @@ const loadTurnstile = () => (script ??= new Promise((ok, no) => {
   s.onerror = () => { script = null; no(new Error('turnstile')); };
   document.head.append(s);
 }));
-async function copyText(text) {
-  try { await navigator.clipboard.writeText(text); return true; } catch { /* try the older way */ }
-  const a = h('textarea', { class: 'sr', readonly: true }); a.value = text; document.body.append(a); a.select();
-  try { return document.execCommand('copy'); } catch { return false; } finally { a.remove(); }
+// Copies the designed mail together with a plain version. The copy event works at once, so it
+// is finished before the new tab opens; the newer interface is the second try.
+async function copyMail({ html, text }) {
+  let done = false;
+  const put = (e) => { e.clipboardData.setData('text/html', html); e.clipboardData.setData('text/plain', text); e.preventDefault(); done = true; };
+  document.addEventListener('copy', put, { once: true, capture: true });
+  try { document.execCommand('copy'); } catch { /* not allowed here */ }
+  document.removeEventListener('copy', put, { capture: true });
+  if (done) return true;
+  try { await navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([html], { type: 'text/html' }), 'text/plain': new Blob([text], { type: 'text/plain' }) })]); return true; } catch { return false; }
+}
+// shows the mail inside the page, shielded from the styles of the site
+function mailView(html) {
+  const host = h('div', { class: 'mailview', tabindex: '0', role: 'region', 'aria-label': t('res.mailView') }), root = host.attachShadow({ mode: 'open' });
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  // the security rules of the page forbid style attributes, setting them by script is allowed
+  for (const el of doc.body.querySelectorAll('[style]')) { const s = el.getAttribute('style'); el.removeAttribute('style'); el.style.cssText = s; }
+  for (const a of doc.body.querySelectorAll('a')) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+  const page = h('div'); page.append(...doc.body.childNodes); root.append(page);
+  // the mail needs 320 pixels, in narrower boxes it is shown a little smaller
+  new ResizeObserver(() => { const w = host.clientWidth; if (w) page.style.zoom = String(Math.min(1, w / 322)); }).observe(host);
+  return host;
 }
 // outside the measurable range only the limit is sent
 const cut = (r) => { const iq = Math.max(r.min, Math.min(r.max, r.iq)); return { iq, lo: Math.min(r.lo, iq), hi: Math.max(r.hi, iq), cap: r.capped || '' }; };
 export const payload = (S) => ({
   total: cut(S.result.total),
   domains: Object.fromEntries(DOMAINS.filter((d) => S.result.domains[d]).map((d) => [d, { ...cut(S.result.domains[d]), on: S.result.counted.includes(d) }])),
-  mods: Object.fromEntries(Object.entries(S.mods).filter(([, v]) => v.total !== null).map(([m, v]) => [m, v.total])),
+  types: Object.fromEntries(ORDER.filter((x) => S.result.types[x]).map((x) => [x, [S.result.types[x].ok, S.result.types[x].n]])),
+  mods: Object.fromEntries(Object.entries(S.mods).filter(([m, v]) => m !== 'moral' && v.total !== null).map(([m, v]) => [m, v.total])),
 });
+
+// the same shape that server/mail.js makes out of the payload
+const list = (o) => Object.entries(o);
+export const mailData = (S) => { const p = payload(S); return { lang: getLang(), total: p.total, domains: list(p.domains).map(([id, v]) => ({ id, ...v })), types: list(p.types).map(([id, [ok, n]]) => ({ id, ok, n })), mods: MODULES.filter((m) => p.mods[m] !== undefined).map((id) => ({ id, v: p.mods[id] })) }; };
 
 export function mailForm(S, plain) {
   const box = h('div', { class: 'stack' });
-  // Without a mail server: open a finished message in the person's own mail service.
-  // mailto: alone does nothing on a PC without a mail program, so it is only one option.
+  // Without a mail server: a link can only hand over plain text. So the designed mail is copied
+  // and a new message opens in the person's own mail service, ready for pasting. This also keeps
+  // the result out of web addresses and the browser history.
   const own = () => {
-    const su = encodeURIComponent(t('mailText.subject')), body = encodeURIComponent(plain()), done = h('p', { class: 'small', role: 'status' });
-    const web = (label, href, cls = '') => h('a', { class: `btn ${cls}`, href, target: '_blank', rel: 'noopener noreferrer' }, label);
-    const copy = btn(t('res.mailCopy'), async () => { done.textContent = t((await copyText(plain())) ? 'res.mailCopied' : 'res.mailCopyErr'); });
-    box.replaceChildren(h('p', { class: 'small mute' }, t('res.mailOwnHint')),
-      h('div', { class: 'row' }, web('Gmail', `https://mail.google.com/mail/?view=cm&fs=1&su=${su}&body=${body}`, 'primary'), web('Outlook', `https://outlook.live.com/mail/0/deeplink/compose?subject=${su}&body=${body}`), copy),
-      h('p', { class: 'small mute' }, `${t('res.mailOther')} `, h('a', { href: `mailto:?subject=${su}&body=${body}` }, t('res.mailOwn'))), done);
+    const mail = renderMail(mailData(S)), su = encodeURIComponent(mail.subject), body = encodeURIComponent(plain()), done = h('p', { class: 'small', role: 'status' });
+    const GMAIL = `https://mail.google.com/mail/?view=cm&fs=1&su=${su}`, OUTLOOK = `https://outlook.live.com/mail/0/deeplink/compose?subject=${su}`;
+    const copy = async () => { done.textContent = ''; const ok = await copyMail(mail); done.textContent = t(ok ? 'res.mailCopied' : 'res.mailCopyErr'); };
+    const web = (label, href, cls = '') => h('a', { class: `btn ${cls}`, href, target: '_blank', rel: 'noopener noreferrer', onclick: copy }, label);
+    box.replaceChildren(h('div', { class: 'mailgrid' }, mailView(mail.html), h('div', { class: 'stack' }, h('p', {}, t('res.mailLead')), h('ol', { class: 'mailsteps' }, t('res.mailSteps').map((x) => h('li', {}, x))),
+      h('div', { class: 'row' }, web('Gmail', GMAIL, 'primary'), web('Outlook', OUTLOOK), btn(t('res.mailCopy'), copy)), done,
+      h('p', { class: 'small mute' }, `${t('res.mailOther')} `, h('a', { href: `mailto:?subject=${su}&body=${body}` }, t('res.mailOwn'))))));
   };
   getConfig().then((c) => {
     if (!c || !c.mail || !c.sitekey) { own(); return; }

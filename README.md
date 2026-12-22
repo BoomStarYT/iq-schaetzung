@@ -7,7 +7,7 @@ Website auf Deutsch und Englisch, die den IQ in vier Bereichen schätzt. Dazu ko
 Sie läuft über GitHub Pages: **https://boomstaryt.github.io/iq-schaetzung/**
 
 - Der Code liegt im Zweig `main`, die fertige Website im Zweig `gh-pages`.
-- Hier funktioniert alles ausser dem automatischen Mailversand. Stattdessen öffnet sich Gmail oder Outlook mit dem fertigen Text, oder man kopiert ihn.
+- Hier funktioniert alles ausser dem automatischen Mailversand. Stattdessen wird die gestaltete E-Mail kopiert, Gmail oder Outlook geht auf, und man fügt sie dort ein. Die Vorlage liegt in `public/js/mail-template.js`, der automatische Versand nutzt dieselbe.
 - Nach einer Änderung: `sh tools/build-pages.sh AUSGABEORDNER https://github.com/BoomStarYT/iq-schaetzung/issues` ausführen und den Inhalt des Ordners in den Zweig `gh-pages` laden. Die Ordner `js-…` und `css-…` der letzten Version bleiben dort liegen, damit offene Tabs weiter funktionieren. Ältere kannst du löschen.
 
 ## Automatischer Mailversand (etwa 30 Minuten, 0 Franken)
