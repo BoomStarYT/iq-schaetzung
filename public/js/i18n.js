@@ -17,3 +17,5 @@ export function facetText(f) {
   return f.of ? `${f.n} / ${f.of}` : `${f.v} / 100`;
 }
 export const partName = (m) => { const s = t(`modules.${m}.short`); return s ? `${s}, ${t(`modules.${m}.name`)}` : t(`modules.${m}.name`); };
+// 16, 2.3 or 0.13: small shares need decimals, otherwise every high value would read 0 or 100
+export const percent = (v) => { const e = Math.min(v, 100 - v); return v.toFixed(e >= 9.95 ? 0 : e >= 0.995 ? 1 : 2).replace('.', lang === 'de' ? ',' : '.'); };

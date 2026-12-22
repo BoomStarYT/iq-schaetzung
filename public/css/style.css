@@ -268,9 +268,16 @@ dialog p { color: var(--ink); font-size: 18px; line-height: 26px; margin-bottom:
 .explain { border-left: 6px dotted var(--signal); padding: 4px 0 4px 18px; display: grid; gap: 4px; max-width: 68ch; }
 .explain p:first-child { color: var(--ink); font-size: 17px; line-height: 26px; }
 .explainbtn { display: inline-flex; align-items: center; gap: 12px; }
-.reading { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 64px; align-items: center; }
+.reading { display: grid; grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr); gap: 64px; align-items: center; }
 .say { font-size: 18px; line-height: 28px; color: var(--ink); }
-.say b { font-size: 40px; line-height: 44px; letter-spacing: -.05em; display: block; color: var(--signal); }
+.say .two-up { display: grid; gap: 4px; margin-bottom: 10px; }
+.say b { font-size: clamp(32px, 10vw, 40px); line-height: 44px; letter-spacing: -.05em; color: var(--signal); white-space: nowrap; }
+.say b.top { color: var(--ink); }
+.say > p:last-child { min-height: 84px; }
+.slidebox { max-width: 420px; }
+.ends { display: flex; justify-content: space-between; }
+.pull { cursor: ew-resize; touch-action: pan-y; user-select: none; }
+.chart .on { fill: var(--ink); }
 .slide { width: 100%; max-width: 420px; height: 32px; margin: 0; background: none; appearance: none; cursor: pointer; }
 .slide::-webkit-slider-runnable-track { height: 8px; background: radial-gradient(circle at 4px 4px, #5a5a62 2.6px, transparent 3.2px) 0 0 / 10px 8px; }
 .slide::-moz-range-track { height: 8px; background: radial-gradient(circle at 4px 4px, #5a5a62 2.6px, transparent 3.2px) 0 0 / 10px 8px; }
@@ -321,3 +328,4 @@ dialog p { color: var(--ink); font-size: 18px; line-height: 26px; margin-bottom:
 /* total time of the chosen parts */
 .sum { display: grid; gap: 4px; padding: 18px 22px; background: var(--card); border-radius: 18px; font-size: 14px; line-height: 21px; }
 .sum b { color: var(--ink); font-size: 20px; line-height: 28px; }
+.say .pt { font-family: var(--sans); font-weight: 600; margin: 0 .06em; }

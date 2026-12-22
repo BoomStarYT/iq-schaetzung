@@ -1,11 +1,11 @@
 // PDF and plain-text version of the result. The PDF is made in the browser.
 import { t, getLang, facetText, partName } from './i18n.js';
 import { MODULES } from './items/profiles.js';
-import { DOMAINS, LIMITS } from './norms.js';
+import { DOMAINS } from './norms.js';
 import { ORDER } from './battery.js';
 import { countryName } from './views/setup.js';
 
-const plainIq = (r) => (r.capped === 'high' ? `${LIMITS[1]}+` : r.capped === 'low' ? `< ${LIMITS[0]}` : String(r.iq));
+const plainIq = (r) => (r.capped === 'high' ? `${r.max}+` : r.capped === 'low' ? `< ${r.min}` : String(r.iq));
 const plainBand = (r) => (r.capped ? t('res.outside', { n: r.raw }) : `${r.lo}–${r.hi}`);
 export function reportLines(S) {
   const r = S.result;
@@ -40,16 +40,16 @@ export async function makePdf(S) {
   text(t('name'), 11, 110); text(new Date().toLocaleDateString(getLang() === 'de' ? 'de-CH' : 'en-GB'), 11, 110, R, { align: 'right' }); y += 16;
   text(t('res.title'), 26); y += 26;
   text(x.total[1], 54); text(t('res.iq'), 11, 110, L + 52); y += 6;
-  text(!S.result.total.capped ? `${t('res.band')}: ${x.total[2]}` : t(S.result.total.capped === 'high' ? 'res.capHigh' : 'res.capLow', { v: LIMITS[S.result.total.capped === 'high' ? 1 : 0] }), 11, 60, L + 52, { maxWidth: R - L - 52 }); y += 14;
+  text(!S.result.total.capped ? `${t('res.band')}: ${x.total[2]}` : t(S.result.total.capped === 'high' ? 'res.capHigh' : 'res.capLow', { v: plainIq(S.result.total), a: S.result.total.lo, b: S.result.total.hi }), 11, 60, L + 52, { maxWidth: R - L - 52 }); y += 14;
   if (S.result.notes[0] === 'invalid') para(t('res.note.invalid'), 11, 20);
   // normal curve with the range
-  const X = (v) => L + ((v - 55) / 90) * (R - L), H = 30, B = y + H, Y = (v) => B - H * Math.exp(-0.5 * ((v - 100) / 15) ** 2);
-  const c = (v) => Math.max(55, Math.min(145, v)), tot = S.result.total;
-  const a = tot.capped === 'high' ? 135 : tot.capped === 'low' ? 55 : c(tot.lo), b = tot.capped === 'high' ? 145 : tot.capped === 'low' ? 70 : c(tot.hi);
+  const X = (v) => L + ((v - 50) / 100) * (R - L), H = 30, B = y + H, Y = (v) => B - H * Math.exp(-0.5 * ((v - 100) / 15) ** 2);
+  const c = (v) => Math.max(50, Math.min(150, v)), tot = S.result.total;
+  const a = tot.capped === 'high' ? tot.max : tot.capped === 'low' ? 50 : c(tot.lo), b = tot.capped === 'high' ? 150 : tot.capped === 'low' ? tot.min : c(tot.hi);
   d.setDrawColor(200); d.setLineWidth(0.25); for (let v = a; v <= b; v += 0.5) d.line(X(v), B, X(v), Y(v));
-  d.setDrawColor(90); d.setLineWidth(0.4); for (let v = 55; v < 145; v++) d.line(X(v), Y(v), X(v + 1), Y(v + 1));
+  d.setDrawColor(90); d.setLineWidth(0.4); for (let v = 50; v < 150; v++) d.line(X(v), Y(v), X(v + 1), Y(v + 1));
   if (!tot.capped) { d.setDrawColor(0); d.setLineWidth(1); d.line(X(c(tot.iq)), B, X(c(tot.iq)), Y(c(tot.iq))); }
-  d.setLineWidth(0.2); y = B; rule(); y += 5; for (const v of [70, 85, 100, 115, 130]) text(String(v), 9, 110, X(v), { align: 'center' }); y += 12;
+  d.setLineWidth(0.2); y = B; rule(); y += 5; for (const v of [55, 70, 85, 100, 115, 130, 145]) text(String(v), 9, 110, X(v), { align: 'center' }); y += 12;
   text(t('res.areas'), 14); y += 5; rule(); y += 7;
   for (const [n, iq, band, on] of x.domains) { text(n + (on ? '' : ` (${t('res.notCounted')})`)); text(iq, 11, 20, 150, { align: 'right' }); text(band, 11, 110, R, { align: 'right' }); y += 3; rule(); y += 6; }
   y += 4; room(20 + ORDER.length * 6);

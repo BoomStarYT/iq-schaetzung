@@ -3,7 +3,7 @@
 //   t_domain = lambda * g + sqrt(1 - lambda^2) * e,   g, e ~ N(0, 1)
 // t is measured relative to the person's own age group, so the age curve is added
 // before an item is evaluated. The posterior is computed exactly on a grid.
-import { DOMAINS, TYPES, LAMBDA, ageMean, NORM_SD, LIMITS, MIN_HALF, RAW_SD, HELP } from './norms.js';
+import { DOMAINS, TYPES, LAMBDA, ageMean, NORM_SD, LOWEST, HIGHEST, MIN_HALF, RAW_SD, HELP } from './norms.js';
 
 const GRID = Array.from({ length: 81 }, (_, i) => -4 + i * 0.1);
 const pdf = (x) => Math.exp(-0.5 * x * x);
@@ -26,6 +26,12 @@ export function normCdf(z) {
   const d = 0.3989423 * Math.exp((-z * z) / 2);
   const p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
   return z > 0 ? 1 - p : p;
+}
+// where an IQ value lies among people of the same age: below = % with a lower value,
+// side = % at the nearer end ("top 16%" or "bottom 16%"), one = "1 in so many people"
+export function rank(iq) {
+  const below = 100 * normCdf((iq - 100) / 15), side = iq < 100 ? below : 100 - below;
+  return { below, side, one: Math.round(100 / side), up: iq >= 100 };
 }
 
 // SD of the mean of several areas in the population
@@ -63,18 +69,19 @@ export function estimate(answers, { age, mode = 'full', use = DOMAINS, lambda = 
 }
 function band({ m, sd }, mode, kind) {
   const iq = 100 + 15 * m * (15 / RAW_SD[mode][kind]);   // spread like the usual IQ curve
+  const max = HIGHEST[mode]?.[kind] ?? HIGHEST.full[kind], min = LOWEST;
   const half = Math.max(MIN_HALF[mode] ?? 10, 1.645 * Math.hypot(15 * sd, NORM_SD));
   return {
     raw: Math.round(iq), iq: Math.round(iq), lo: Math.round(iq - half), hi: Math.round(iq + half), sem: 15 * sd,
-    capped: iq > LIMITS[1] ? 'high' : iq < LIMITS[0] ? 'low' : null,
+    min, max, capped: Math.round(iq) > max ? 'high' : Math.round(iq) < min ? 'low' : null,
     pct: Math.round(100 * normCdf((iq - 100) / 15)),
   };
 }
-// text such as "112", "≥ 135" or "≤ 70"
-export const showIq = (r) => (r.capped === 'high' ? `≥ ${LIMITS[1]}` : r.capped === 'low' ? `≤ ${LIMITS[0]}` : `${r.iq}`);
+// text such as "112", "≥ 145" or "≤ 70"
+export const showIq = (r) => (r.capped === 'high' ? `≥ ${r.max}` : r.capped === 'low' ? `≤ ${r.min}` : `${r.iq}`);
 export const showBand = (r) => {
-  const c = (v) => Math.max(LIMITS[0], Math.min(LIMITS[1], v));
-  return `${c(r.lo)}–${c(r.hi)}${r.hi > LIMITS[1] ? '+' : ''}`;
+  const c = (v) => Math.max(r.min, Math.min(r.max, v));
+  return `${c(r.lo)}–${c(r.hi)}${r.hi > r.max ? '+' : ''}`;
 };
 
 // ---- response checks -------------------------------------------------------

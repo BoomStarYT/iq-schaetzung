@@ -3,7 +3,7 @@ import { t, getLang, facetText, partName } from '../i18n.js';
 import { MODULES, MOD_MIN } from '../items/profiles.js';
 import { S, save, reset } from '../state.js';
 import { DOMAINS, TYPES, SEX, sexMean } from '../norms.js';
-import { showIq, showBand } from '../scoring.js';
+import { showIq, showBand, rank } from '../scoring.js';
 import { ORDER } from '../battery.js';
 import { bell, range, ages } from '../charts.js';
 import { makePdf, mailBody } from '../report.js';
@@ -15,25 +15,26 @@ const meter = (label, v, right) => { const i = h('i'); i.style.width = `${v}%`; 
 
 export function resultView(go) {
   // results saved by an older version of the page are calculated again
-  if (S.result && S.run && Object.values(S.result.types).some((x) => x.marks === undefined)) { S.result = evaluate(S); save(); }
+  if (S.result && S.run && (S.result.total.max === undefined || Object.values(S.result.types).some((x) => x.marks === undefined))) { S.result = evaluate(S); save(); }
   const r = S.result;
   if (!r) return h('div', { class: 'wrap' }, h('section', { class: 'stack' }, h('h1', { class: 'small', tabindex: '-1' }, t('res.title')), h('p', {}, t('res.none')), h('div', { class: 'row' }, btn(t('home.start'), () => go('setup'), 'primary'))));
   const p = S.person, age = Number(p.age), T = r.total, dom = DOMAINS.filter((d) => r.domains[d]);
   const sorted = dom.filter((d) => r.counted.includes(d)).sort((a, b) => r.domains[b].iq - r.domains[a].iq), hi = sorted[0], lo = sorted.at(-1);
   // only name a strength when the gap is larger than the measurement error of the difference
   const gap = r.domains[hi].iq - r.domains[lo].iq, peak = gap > 1.645 * Math.hypot(r.domains[hi].sem, r.domains[lo].sem);
-  const pct = Math.max(2, Math.min(98, T.pct));
+  // whole percent only: the estimate is not exact enough for decimals
+  const whole = (iq) => Math.max(1, Math.min(99, Math.round(rank(iq).below))), pct = whole(T.iq), side = T.iq >= 100 ? 100 - pct : pct;
   const sexed = p.sex === 'm' || p.sex === 'f';
-  const main = T.capped ? h('p', { class: 'lead' }, t(T.capped === 'high' ? 'res.capHigh' : 'res.capLow', { v: showIq(T) }))
-    : [h('p', { class: 'lead' }, t('res.main', { a: T.lo, b: T.hi })), h('p', {}, t('res.pct', { p: pct }))];
+  const main = T.capped ? h('p', { class: 'lead' }, t(T.capped === 'high' ? 'res.capHigh' : 'res.capLow', { v: showIq(T), a: T.lo, b: T.hi }))
+    : [h('p', { class: 'lead' }, t('res.main', { a: T.lo, b: T.hi })), h('p', {}, t('res.pct', { p: pct, a: whole(T.lo), b: whole(T.hi) }))];
   const pts = (d, s) => Math.round(100 + 15 * d * s);
   const again = async () => { const q = { ...S.person }; reset(); S.person = { ...q, again: 'y' }; save(); go('setup'); };
 
   return h('div', { class: 'wrap' },
     h('section', {}, h('h1', { class: 'small', tabindex: '-1' }, t('res.title')),
       r.notes[0] === 'invalid' && h('p', { class: 'lead err' }, t('res.note.invalid')),
-      h('div', { class: 'iqhead' }, h('div', { class: 'stack' }, h('p', { class: 'mute' }, t('res.iq')), h('p', { class: `iqnum${r.notes[0] === 'invalid' ? ' weak' : ''}` }, T.capped ? (T.capped === 'high' ? '135+' : '<70') : T.iq), !T.capped && h('p', { class: 'big' }, `${T.lo}–${T.hi}`), !T.capped && h('p', { class: 'mute' }, t('res.band'))),
-        h('div', { class: 'stack' }, fit(bell(T, pct)), main, h('p', { class: 'small mute' }, t('res.crowd'))))),
+      h('div', { class: 'iqhead' }, h('div', { class: 'stack' }, h('p', { class: 'mute' }, t('res.iq')), h('p', { class: `iqnum${r.notes[0] === 'invalid' ? ' weak' : ''}` }, T.capped ? (T.capped === 'high' ? `${T.max}+` : `<${T.min}`) : T.iq), h('p', { class: 'big top' }, t(T.iq >= 100 ? 'home.top' : 'home.bottom', { p: side })), !T.capped && h('p', { class: 'big' }, `${T.lo}–${T.hi}`), !T.capped && h('p', { class: 'mute' }, t('res.band'))),
+        h('div', { class: 'stack' }, fit(bell(T)), main, h('p', { class: 'small mute' }, t('res.crowd'))))),
     h('section', {}, h('div', { class: 'head' }, h('h2', {}, t('res.areas')), h('p', { class: 'lead' }, peak ? t('res.profile.peak', { a: t(`domains.${hi}`), b: t(`domains.${lo}`) }) : t('res.profile.flat'))),
       h('div', { class: 'stack' }, h('p', { class: 'legend' }, h('span', {}, h('i'), `${t('res.you')}, ${t('res.band')}`), h('span', {}, h('i', { class: 'a' }), sexed ? `${t(p.sex === 'm' ? 'res.grpM' : 'res.grpF')}, ${t('res.grpAge').replace(/^Ø |^Avg\. of /, '')}` : t('res.grpAge'))),
         h('div', { class: 'dom' }, dom.map((d) => h('div', {}, h('div', {}, h('h3', {}, t(`domains.${d}`)), h('p', { class: 'small mute' }, r.counted.includes(d) ? t(`domainText.${d}`) : t('res.notCounted'))), fit(range(r.domains[d], sexMean(d, p.sex))), h('p', { class: 'v' }, showIq(r.domains[d]), h('small', {}, r.domains[d].capped ? '' : showBand(r.domains[d])))))))),

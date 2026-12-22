@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { sections, warmup, makeForm, seenKey, bank, ORDER } from '../public/js/battery.js';
 import { modules, moduleSet, setCount, MODULES, MOD_MIN, partsMin, range } from '../public/js/items/profiles.js';
 import data from '../public/js/items/rotation-data.js';
-import { estimate, p3 } from '../public/js/scoring.js';
+import { estimate, p3, rank, showIq } from '../public/js/scoring.js';
+import { PILES } from '../public/js/charts.js';
 import { ideaList, triadRight, moduleResult, wordsRight } from '../public/js/evaluate.js';
 import { TEXTS, WORDS } from '../public/js/items/extra.js';
 import { series } from '../public/js/items/series.js';
@@ -124,4 +125,16 @@ test('number series follow their documented rule, folding keeps the number of ho
   for (const s of series.filter((x) => two[x.rule])) { const q = [...s.seq, s.key]; for (let i = 2; i < q.length; i++) assert.equal(q[i], two[s.rule](q[i - 2], q[i - 1]), s.id); }
   for (const s of series.filter((x) => /^\*2/.test(x.rule) && !x.rule.includes(' '))) { const q = [...s.seq, s.key], d = Number(s.rule.slice(2)); for (let i = 1; i < q.length; i++) assert.equal(q[i], 2 * q[i - 1] + d, s.id); }
   for (const [slot, l] of Map.groupBy(folding, (i) => i.slot)) assert.equal(new Set(l.map((i) => i.holes.length)).size, 1, slot);
+});
+
+test('percentile, 1000 people and the upper limit', () => {
+  // standard normal table: z = 1, 2, 3
+  for (const [iq, side] of [[115, 15.87], [130, 2.275], [145, 0.135], [85, 15.87]]) assert.ok(Math.abs(rank(iq).side - side) < 0.01, `${iq}`);
+  assert.equal(rank(130).one, 44); assert.equal(rank(145).one, 741); assert.equal(rank(85).up, false);
+  assert.equal(PILES.length, 101); assert.equal(PILES.reduce((a, b) => a + b, 0), 1000);
+  assert.ok(PILES.slice(0, 50).every((n, i, a) => i < 21 || n >= a[i - 1]), 'smooth outline');
+  for (const [mode, use, max] of [['full', undefined, 145], ['short', undefined, 140], ['full', ['fluid', 'spatial'], 140], ['short', ['fluid', 'spatial'], 135]]) {
+    const r = estimate(sections(mode, 'de').flatMap((s) => s.items).map((i) => ({ ...i, ok: true })), { age: 25, mode, ...(use ? { use } : {}) });
+    assert.equal(r.total.max, max); assert.equal(r.total.capped, 'high'); assert.equal(showIq(r.total), `≥ ${max}`); assert.equal(r.domains.fluid.max, 135);
+  }
 });

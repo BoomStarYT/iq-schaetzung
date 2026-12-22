@@ -45,3 +45,10 @@ test('mail variants and IPv6 addresses count as one', () => {
   assert.equal(canonical('A.b+x@GoogleMail.com'), 'ab@gmail.com'); assert.equal(canonical('a.b+x@example.com'), 'a.b@example.com');
   assert.equal(network('2001:db8:1:2:aaaa::1'), network('2001:0db8:0001:0002:ffff:1:2:3')); assert.notEqual(network('2001:db8:1:2::1'), network('2001:db8:1:3::1')); assert.equal(network('::1'), '0:0:0:0'); assert.equal(network('1.2.3.4'), '1.2.3.4');
 });
+
+test('limits of the scale reach the mail as "or higher" and "or lower"', () => {
+  const send = (total) => validate({ ...good(), result: { ...good().result, total } });
+  const high = send({ iq: 145, lo: 139, hi: 163, cap: 'high' }), low = send({ iq: 70, lo: 50, hi: 76, cap: 'low' });
+  assert.match(renderMail(high).text, /145 oder höher/); assert.match(renderMail({ ...low, lang: 'en' }).text, /70 or lower/);
+  assert.equal(send({ iq: 180, lo: 170, hi: 190, cap: '' }).error, 'result'); assert.equal(send({ iq: 144, lo: 139, hi: 163, cap: 'high' }).error, 'result');
+});

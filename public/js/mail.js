@@ -20,7 +20,8 @@ async function copyText(text) {
   const a = h('textarea', { class: 'sr', readonly: true }); a.value = text; document.body.append(a); a.select();
   try { return document.execCommand('copy'); } catch { return false; } finally { a.remove(); }
 }
-const cut = (r) => ({ iq: r.iq, lo: r.lo, hi: r.hi, cap: r.capped || '' });
+// outside the measurable range only the limit is sent
+const cut = (r) => { const iq = Math.max(r.min, Math.min(r.max, r.iq)); return { iq, lo: Math.min(r.lo, iq), hi: Math.max(r.hi, iq), cap: r.capped || '' }; };
 export const payload = (S) => ({
   total: cut(S.result.total),
   domains: Object.fromEntries(DOMAINS.filter((d) => S.result.domains[d]).map((d) => [d, { ...cut(S.result.domains[d]), on: S.result.counted.includes(d) }])),
