@@ -138,3 +138,12 @@ test('percentile, 1000 people and the upper limit', () => {
     assert.equal(r.total.max, max); assert.equal(r.total.capped, 'high'); assert.equal(showIq(r.total), `≥ ${max}`); assert.equal(r.domains.fluid.max, 135);
   }
 });
+
+test('visitor counter sends only the agreed values', async () => {
+  globalThis.document ??= { querySelector: () => null, referrer: '' };
+  const { address, counting, count } = await import('../public/js/count.js');
+  assert.equal(counting, false); assert.equal(count('/'), undefined);   // no code set: nothing happens
+  const visit = new URL(address('abc', '/', 'https://l.instagram.com/', '390,844,3')), done = new URL(address('abc', 'test-fertig-kurz'));
+  assert.equal(visit.origin + visit.pathname, 'https://abc.goatcounter.com/count');
+  assert.deepEqual([...visit.searchParams.keys()], ['p', 't', 'r', 's', 'rnd']); assert.deepEqual([...done.searchParams.keys()], ['p', 'e', 'rnd']);
+});

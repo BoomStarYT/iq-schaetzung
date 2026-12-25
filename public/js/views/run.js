@@ -4,7 +4,9 @@ import { S, save, reset, markDone, nextPart, seenTasks, markSeen } from '../stat
 import { sections, warmup, secondsFor, SECONDS, makeForm, seenKey } from '../battery.js';
 import { itemView } from '../item-view.js';
 import { evaluate } from '../evaluate.js';
+import { count } from '../count.js';
 
+const LENGTH = { short: 'kurz', full: 'voll' };   // names in the visitor statistics
 let stop = () => {};
 export const leave = () => stop();
 function keys(fn) { document.addEventListener('keydown', fn); const old = stop; stop = () => { document.removeEventListener('keydown', fn); old(); stop = () => {}; }; }
@@ -57,7 +59,7 @@ export function testView(go) {
   if (S.result) { go('result'); return h('div'); }
   if (!S.person.age || !S.person.native) { go('setup'); return h('div'); }
   const lang = S.person.testLang || getLang(), root = h('div');
-  if (!S.run) { S.form = makeForm(S.mode, lang, seenTasks()); S.run = { s: 0, i: 0, open: false, left: null, help: false, answers: [] }; }
+  if (!S.run) { S.form = makeForm(S.mode, lang, seenTasks()); S.run = { s: 0, i: 0, open: false, left: null, help: false, answers: [] }; count(`test-start-${LENGTH[S.mode]}`); }
   const secs = sections(S.mode, lang, S.form);
   const R = S.run;
   let kept = null;
@@ -71,7 +73,7 @@ export function testView(go) {
   };
   const draw = () => {
     stop();
-    if (R.s >= secs.length) { S.result = evaluate(S); markDone(); save(); go(nextPart()); return; }
+    if (R.s >= secs.length) { S.result = evaluate(S); markDone(); save(); count(`test-fertig-${LENGTH[S.mode]}`); go(nextPart()); return; }
     const { type, items } = secs[R.s];
     if (!R.open) {
       root.replaceChildren(introScreen({ over: t('run.step', { a: R.s + 1, b: secs.length }), type, info: `${t('run.count', { n: items.length })}, ${t('run.perItem', { s: Math.max(SECONDS[type], ...items.map(secondsFor)) })}. ${t('run.pause')}`, begin: () => { R.open = true; R.left = null; save(); draw(); }, extra: btn(t('run.quit'), quit, 'quiet') }));

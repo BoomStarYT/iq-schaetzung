@@ -9,6 +9,7 @@ import { warmupView, testView, leave } from './views/run.js';
 import { moduleView, leaveModule } from './views/module.js';
 import { resultView } from './views/result.js';
 import { methodView, privacyView } from './views/pages.js';
+import { count } from './count.js';
 
 const go = (name) => { if (location.hash.slice(1) === name) render(); else location.hash = name; };
 const VIEWS = {
@@ -40,3 +41,4 @@ load();
 setLang(getPref() || (navigator.language || 'de').slice(0, 2));
 addEventListener('hashchange', render);
 render();
+count('/');

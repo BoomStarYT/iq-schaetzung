@@ -1,3 +1,4 @@
+import { counting } from '../count.js';
 import { h, link } from '../ui.js';
 import { t, getLang } from '../i18n.js';
 
@@ -163,14 +164,19 @@ const PRIVACY = {
 };
 // Served by GitHub Pages (tools/build-pages.sh sets this) there is no mail server and no
 // Cloudflare, so the privacy text has to say something else there.
+// With the visitor counter (js/count.js) this replaces the line that there are no statistics.
+const COUNT = {
+  de: { no: 'Es gibt keine Cookies von uns, keine Werbung und keine Konten.', part: ['Besucherzählung', ['Damit wir wissen, wie viele Leute die Website nutzen, zählen wir Besuche sowie begonnene und fertige Tests. Dafür lädt dein Browser ein winziges Bild vom Dienst GoatCounter (Betreiber in Irland, Server in Deutschland und Finnland).', 'GoatCounter erhält dabei technisch bedingt deine IP-Adresse und die Angaben, die dein Browser immer mitschickt. Daraus entstehen nur Summen: Land, Sprache, Browser, Betriebssystem, Bildschirmgrösse und über welche Website du kamst. Laut GoatCounter wird die IP-Adresse nicht gespeichert. Damit du nicht doppelt gezählt wirst, behält der Dienst höchstens 8 Stunden lang im Arbeitsspeicher, welche zufällige Nummer zu deiner IP-Adresse und deinem Browser gehört.', 'Es werden keine Cookies gesetzt. Deine Antworten, dein Ergebnis, dein Alter und dein Geschlecht werden nie mitgeschickt. Ein Werbeblocker verhindert die Zählung, der Test funktioniert trotzdem.']] },
+  en: { no: 'We set no cookies and there are no ads and no accounts.', part: ['Counting visits', ['To know how many people use the website, we count visits as well as started and finished tests. For this your browser loads a tiny picture from the service GoatCounter (operator in Ireland, servers in Germany and Finland).', 'For technical reasons GoatCounter receives your IP address and the details your browser always sends. Only totals are made from them: country, language, browser, operating system, screen size and which website you came from. According to GoatCounter the IP address is not stored. So that you are not counted twice, the service remembers for up to 8 hours, in memory only, which random number belongs to your IP address and browser.', 'No cookies are set. Your answers, your result, your age and your gender are never sent. An ad blocker prevents the counting, the test still works.']] },
+};
 const HOST = document.querySelector('meta[name="iq-host"]')?.content || '';
 const STATIC = {
   de: { mail: ['Wenn du dir das Ergebnis per E-Mail schickst', ['Die Website verschickt selbst keine E-Mails, und an uns geht nichts. Klickst du auf Gmail oder Outlook, kopiert dein Browser die gestaltete E-Mail in deine Zwischenablage und öffnet dort eine leere Nachricht. Erst wenn du sie einfügst, erhält Google oder Microsoft dein Ergebnis. Die Textversion geht direkt an das Mailprogramm auf deinem Gerät.']],
     serv: ['Beteiligte Dienste', ['GitHub (GitHub Pages) liefert die Website aus und sieht dabei technisch bedingt deine IP-Adresse. GitHub kann Daten ausserhalb der Schweiz und der EU verarbeiten, auch in den USA.']],
-    right: ['Deine Rechte', ['Wir speichern keine Daten über dich. Fragen kannst du über die Projektseite auf GitHub stellen. Schreib dort nichts Persönliches hinein, denn die Beiträge sind öffentlich.']] },
+    right: ['Deine Rechte', ['Wir speichern keine Daten, die sich dir zuordnen lassen. Fragen kannst du über die Projektseite auf GitHub stellen. Schreib dort nichts Persönliches hinein, denn die Beiträge sind öffentlich.']] },
   en: { mail: ['If you send yourself the result by e-mail', ['The website does not send e-mails itself, and nothing is sent to us. If you click Gmail or Outlook, your browser copies the designed e-mail to your clipboard and opens an empty message there. Google or Microsoft only receives your result when you paste it. The text version goes straight to the mail program on your device.']],
     serv: ['Services involved', ['GitHub (GitHub Pages) delivers the website and, for technical reasons, sees your IP address. GitHub may process data outside Switzerland and the EU, including in the USA.']],
-    right: ['Your rights', ['We store no data about you. You can ask questions on the project page on GitHub. Do not post anything personal there, because posts are public.']] },
+    right: ['Your rights', ['We store no data that can be linked to you. You can ask questions on the project page on GitHub. Do not post anything personal there, because posts are public.']] },
 };
 const page = (title, lead, ...kids) => h('div', { class: 'wrap' }, h('section', {}, h('div', { class: 'head' }, h('h1', { class: 'small', tabindex: '-1' }, title), h('p', { class: 'lead' }, lead)), h('div', { class: 'prose' }, kids)));
 const block = ([title, ps]) => h('section', {}, h('h2', {}, title), ps.map((p) => h('p', {}, p)));
@@ -187,7 +193,7 @@ export function methodView() {
 }
 export function privacyView() {
   const p = PRIVACY[getLang()], contact = h('section', { hidden: true });
-  if (HOST) { const x = STATIC[getLang()]; return page(t('privacy.title'), p.lead, [p.parts[0], x.mail, x.serv, x.right].map(block), h('section', {}, h('p', {}, link(`${p.contact}: GitHub`, HOST)))); }
+  if (HOST) { const x = STATIC[getLang()]; return page(t('privacy.title'), p.lead, [counting ? [p.parts[0][0], [...p.parts[0][1].slice(0, -1), COUNT[getLang()].no]] : p.parts[0], x.mail, ...(counting ? [COUNT[getLang()].part] : []), x.serv, x.right].map(block), h('section', {}, h('p', {}, link(`${p.contact}: GitHub`, HOST)))); }
   fetch('api/config').then((r) => (r.ok ? r.json() : null)).then((c) => { if (c?.contact) { contact.hidden = false; contact.append(h('h2', {}, p.contact), h('p', {}, c.contact)); } }).catch(() => {});
   return page(t('privacy.title'), p.lead, p.parts.map(block), contact);
 }

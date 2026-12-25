@@ -1,5 +1,5 @@
 // Everything lives in sessionStorage of this tab: it survives a reload and is gone when
-// the tab is closed. Nothing is sent anywhere unless the person asks for an e-mail.
+// the tab is closed. None of it is sent anywhere unless the person asks for an e-mail.
 const KEY = 'iq-run', DONE = 'iq-done';
 const fresh = () => ({ person: { age: '', sex: '', country: '', native: '', again: '' }, mode: 'full', run: null, result: null, mods: {}, queue: [], form: null, sets: {} });
 export const S = fresh();
